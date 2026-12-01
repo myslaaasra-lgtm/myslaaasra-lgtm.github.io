@@ -1,0 +1,649 @@
+/* src/style.css */
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+body {
+  background: var(--ds-page);
+}
+.qandeel {
+  margin: 2px 0 0;
+}
+.qandeel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto 10px;
+}
+.qandeel-tag {
+  font-size: 12px;
+  color: var(--ds-ink-2);
+}
+.qandeel-bar-actions {
+  display: flex;
+  gap: 8px;
+}
+.qandeel-mini {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 9px 13px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-hairline);
+  background: transparent;
+  color: var(--ds-ink-2);
+  cursor: pointer;
+}
+.qandeel-mini:active {
+  background: #f4efec;
+}
+.qandeel-stage {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+}
+.qandeel-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 20px;
+  touch-action: none;
+  background: #0a1024;
+  box-shadow: 0 14px 34px rgba(37, 31, 33, 0.22);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.qandeel-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 18px;
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      circle at 50% 28%,
+      rgba(28, 21, 52, 0.94),
+      rgba(7, 10, 24, 0.975));
+  color: #fff8ea;
+  text-align: center;
+  overflow-y: auto;
+}
+.qandeel-kicker {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 230, 171, 0.7);
+}
+.qandeel-title {
+  margin: 0;
+  font-family:
+    Aime,
+    "KMR Melange Grotesk",
+    system-ui,
+    sans-serif;
+  font-size: 44px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: #ffe6ab;
+  text-shadow: 0 0 28px rgba(255, 214, 138, 0.45);
+}
+.qandeel-subtitle {
+  margin: 0;
+  font-family:
+    Aime,
+    "KMR Melange Grotesk",
+    system-ui,
+    sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: #ffe6ab;
+}
+.qandeel-lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(255, 248, 234, 0.78);
+  max-width: 30ch;
+}
+.qandeel-how {
+  margin: 2px 0 4px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 248, 234, 0.72);
+  max-width: 32ch;
+}
+.qandeel-how li {
+  position: relative;
+  padding-inline-start: 16px;
+}
+.qandeel-how li::before {
+  content: "\2726";
+  position: absolute;
+  inset-inline-start: 0;
+  color: rgba(255, 214, 138, 0.7);
+  font-size: 10px;
+  top: 2px;
+}
+.qandeel-cta {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 14px 30px;
+  min-height: 48px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      180deg,
+      #ffe6ab,
+      #f5c46a);
+  color: #2a2033;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(245, 196, 106, 0.28);
+}
+.qandeel-cta:active {
+  transform: translateY(1px);
+}
+.qandeel-foot,
+.qandeel-best {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: rgba(255, 248, 234, 0.55);
+}
+.qandeel-score {
+  margin: 2px 0;
+  font-family:
+    Aime,
+    "KMR Melange Grotesk",
+    system-ui,
+    sans-serif;
+  font-size: 40px;
+  line-height: 1.1;
+  color: #fff8ea;
+}
+.qandeel-score span {
+  font-family:
+    "KMR Melange Grotesk",
+    system-ui,
+    sans-serif;
+  font-size: 12px;
+  color: rgba(255, 248, 234, 0.6);
+}
+.qandeel-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: rgba(255, 248, 234, 0.7);
+}
+.qandeel-cards {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 2px;
+}
+.qandeel-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 230, 171, 0.22);
+  background: rgba(255, 255, 255, 0.055);
+  color: #fff8ea;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.qandeel-card:active {
+  background: rgba(255, 230, 171, 0.14);
+}
+.qandeel-card-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 214, 138, 0.16);
+  color: #ffe6ab;
+  font-size: 16px;
+}
+.qandeel-card-text {
+  display: grid;
+  gap: 2px;
+}
+.qandeel-card-text strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.qandeel-card-text span {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(255, 248, 234, 0.68);
+}
+.qandeel-hint {
+  max-width: 430px;
+  margin: 10px auto 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ds-ink-2);
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .qandeel-stage {
+    max-width: 440px;
+  }
+}
+.qandeel-cta-mad {
+  background:
+    linear-gradient(
+      180deg,
+      #ffb3c1,
+      #e0566f);
+  box-shadow: 0 8px 20px rgba(224, 86, 111, 0.3);
+}
+.qandeel-link {
+  font: inherit;
+  font-size: 13px;
+  background: none;
+  border: 0;
+  color: #ffe6ab;
+  padding: 10px 14px;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.qandeel-card-curse {
+  border-color: rgba(255, 110, 130, 0.55);
+  background: rgba(160, 30, 60, 0.18);
+}
+.qandeel-curse-tag {
+  font-style: normal;
+  font-size: 10px;
+  background: #e0566f;
+  color: #fff;
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-inline-end: 6px;
+}
+.qandeel-card-text small {
+  color: rgba(255, 230, 171, 0.8);
+  font-size: 11px;
+}
+.qandeel-found {
+  margin: 0;
+  font-size: 12.5px;
+  color: #ffe6ab;
+  line-height: 1.6;
+}
+.qandeel-overlay-codex {
+  justify-content: flex-start;
+}
+.qandeel-overlay-menu {
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding-top: 26px;
+  padding-bottom: 26px;
+}
+.qandeel-codex {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  text-align: start;
+}
+.qandeel-entry {
+  display: grid;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 230, 171, 0.18);
+}
+.qandeel-entry strong {
+  font-size: 13px;
+}
+.qandeel-entry small {
+  font-size: 10px;
+  color: #ffb3c1;
+  font-weight: 400;
+  margin-inline-start: 6px;
+}
+.qandeel-entry span {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(255, 248, 234, 0.72);
+}
+.qandeel-entry-lock {
+  opacity: 0.55;
+}
+.qandeel-overlay {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 230, 171, 0.4) transparent;
+}
+.qandeel-overlay-codex .qandeel-cta {
+  position: sticky;
+  bottom: 0;
+  flex: none;
+}
+.qandeel-overlay-codex .qandeel-codex {
+  flex: none;
+}
+.qandeel-overlay-codex .qandeel-subtitle,
+.qandeel-overlay-codex .qandeel-kicker {
+  flex: none;
+}
+.qandeel-overlay-codex {
+  background: #0b0c1e;
+}
+.qandeel-modes {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  max-width: 330px;
+}
+.qandeel-mode {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 230, 171, 0.24);
+  background: rgba(255, 255, 255, 0.055);
+  color: #fff8ea;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.qandeel-mode:active {
+  background: rgba(255, 230, 171, 0.14);
+}
+.qandeel-mode-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qandeel-mode-top strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #ffe6ab;
+}
+.qandeel-mode-top em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: rgba(255, 248, 234, 0.5);
+}
+.qandeel-mode-line {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(255, 248, 234, 0.7);
+}
+.qandeel-mode-mad {
+  border-color: rgba(255, 110, 130, 0.5);
+  background: rgba(160, 30, 60, 0.18);
+}
+.qandeel-menu-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+}
+.qandeel-chip {
+  font: inherit;
+  font-size: 12px;
+  padding: 10px 15px;
+  min-height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 230, 171, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffe6ab;
+  cursor: pointer;
+}
+.qandeel-chip:active {
+  background: rgba(255, 230, 171, 0.16);
+}
+.qandeel-coins {
+  color: #ffd98a;
+}
+.qandeel-overlay-shop {
+  justify-content: flex-start;
+}
+.qandeel-tabs {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  max-width: 330px;
+}
+.qandeel-tab {
+  flex: 1;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 9px 8px;
+  min-height: 40px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 230, 171, 0.22);
+  background: transparent;
+  color: rgba(255, 248, 234, 0.7);
+  cursor: pointer;
+}
+.qandeel-tab-on {
+  background: rgba(255, 214, 138, 0.18);
+  color: #ffe6ab;
+  border-color: rgba(255, 230, 171, 0.6);
+}
+.qandeel-shop-list {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  text-align: start;
+}
+.qandeel-shop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 230, 171, 0.18);
+  background: rgba(255, 255, 255, 0.055);
+}
+.qandeel-shop-active {
+  border-color: rgba(255, 214, 138, 0.65);
+  background: rgba(255, 214, 138, 0.1);
+}
+.qandeel-shop-text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.qandeel-shop-text strong {
+  font-size: 13.5px;
+}
+.qandeel-shop-text span {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(255, 248, 234, 0.72);
+}
+.qandeel-shop-how {
+  color: rgba(255, 230, 171, 0.6) !important;
+  font-size: 10.5px !important;
+}
+.qandeel-shop-note {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(255, 248, 234, 0.5);
+}
+.qandeel-swatch {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.qandeel-buy {
+  flex: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 12px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      180deg,
+      #ffe6ab,
+      #f5c46a);
+  color: #2a2033;
+  cursor: pointer;
+}
+.qandeel-buy:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 248, 234, 0.55);
+  cursor: default;
+}
+.qandeel-locked {
+  flex: none;
+  font-size: 10.5px;
+  color: rgba(255, 230, 171, 0.55);
+  max-width: 84px;
+  line-height: 1.35;
+  text-align: end;
+}
+.qandeel-owned {
+  font-style: normal;
+  font-size: 9.5px;
+  background: rgba(111, 216, 196, 0.25);
+  color: #d9fff5;
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-inline-start: 6px;
+}
+.qandeel-rank {
+  font-size: 10px;
+  color: rgba(255, 230, 171, 0.65);
+  font-weight: 400;
+}
+.qandeel-bonus {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 230, 171, 0.75);
+  text-align: center;
+}
+.qandeel-epitaph {
+  margin: 4px 14px 2px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 248, 234, 0.8);
+  text-align: center;
+  font-style: italic;
+}
+.qandeel-giftline {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  color: #ffe6ab;
+  letter-spacing: 0.01em;
+  animation: qandeel-glint 2.6s ease-in-out infinite;
+}
+@keyframes qandeel-glint {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.qandeel-card-skill {
+  border-color: rgba(255, 217, 138, 0.6);
+  background: rgba(255, 200, 90, 0.12);
+}
+.qandeel-skill-tag {
+  font-style: normal;
+  font-size: 10px;
+  background: #f5c46a;
+  color: #2a2033;
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-inline-end: 6px;
+}
+.qandeel-store-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: 0.72;
+  text-align: center;
+}
+.qandeel-overlay-dawn .qandeel-dawn-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.qandeel-chip-ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 214, 138, 0.45);
+}
+.qandeel-save-box {
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #ffe9b0;
+  background: rgba(12, 8, 24, 0.85);
+  border: 1px solid rgba(255, 214, 138, 0.35);
+  border-radius: 10px;
+  resize: none;
+}
+.qandeel-save-sep {
+  margin-top: 16px;
+  opacity: 0.8;
+}
+.qandeel-entry {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.qandeel-sprite {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+}
+.qandeel-entry-lock .qandeel-sprite {
+  filter: brightness(0.95) saturate(0.15);
+  opacity: 0.9;
+}
+.qandeel-entry-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
