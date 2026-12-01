@@ -31741,6 +31741,8 @@
     const savedRef = (0, import_react2.useRef)(saved ?? initial);
     savedRef.current = saved ?? initial;
     const pending = (0, import_react2.useRef)(null);
+    const readyRef = (0, import_react2.useRef)(ready);
+    readyRef.current = ready;
     const write = (next) => {
       const merged = merge ? merge(savedRef.current, next) : next;
       savedRef.current = merged;
@@ -31751,7 +31753,7 @@
     };
     const set = (next) => {
       setLocal(next);
-      if (!ready) {
+      if (!readyRef.current) {
         pending.current = next;
         return;
       }
