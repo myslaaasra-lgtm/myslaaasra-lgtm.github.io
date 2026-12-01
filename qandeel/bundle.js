@@ -31775,6 +31775,15 @@
   function NourGame() {
     const canvasRef = (0, import_react2.useRef)(null);
     const gameRef = (0, import_react2.useRef)(null);
+    const storageWorks = (() => {
+      try {
+        window.localStorage.setItem("qandeel.probe", "1");
+        window.localStorage.removeItem("qandeel.probe");
+        return true;
+      } catch {
+        return false;
+      }
+    })();
     const [phase, setPhase] = (0, import_react2.useState)("menu");
     const [choices, setChoices] = (0, import_react2.useState)([]);
     const [end, setEnd] = (0, import_react2.useState)(null);
@@ -32090,7 +32099,7 @@
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-kicker", children: "\u062D\u0643\u0627\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u0633\u0637\u0648\u062D" }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { className: "qandeel-title", children: "\u0642\u0646\u062F\u064A\u0644" }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-lead", children: "\u062A\u0646\u064A\u0646 \u0635\u063A\u064A\u0631 \u0645\u0646 \u0646\u0648\u0631 \u0628\u064A\u062D\u0644\u0645 \u0641\u064A \u0645\u0639\u0628\u062F \u0642\u062F\u064A\u0645. \u0627\u0633\u062D\u0628 \u0635\u0628\u0627\u0639\u0643 \u064A\u0637\u064A\u0631\u060C \u0648\u0627\u0644\u0641\u0627\u0646\u0648\u0633 \u0628\u064A\u0636\u0631\u0628 \u0644\u0648\u062D\u062F\u0647." }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-giftline", children: "\u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u0634 \u0628\u064A\u062A\u062D\u0641\u0638 \u0644\u0648\u062D\u062F\u0647 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647. \u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644\u0643 \u0645\u0646 \u0641\u0648\u0642\u060C \u0623\u0648 \u0627\u0646\u0633\u062E \u0643\u0648\u062F\u0643 \u0628\u0639\u062F \u0643\u0644 \u0644\u064A\u0644\u0629." }),
+          !storageWorks && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-giftline", children: "\u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u0634 \u0628\u064A\u062A\u062D\u0641\u0638 \u0644\u0648\u062D\u062F\u0647 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647. \u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644\u0643 \u0645\u0646 \u0641\u0648\u0642\u060C \u0623\u0648 \u0627\u0646\u0633\u062E \u0643\u0648\u062F\u0643 \u0628\u0639\u062F \u0643\u0644 \u0644\u064A\u0644\u0629." }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "qandeel-modes", children: [
             MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", className: "qandeel-mode", onClick: () => start(m.id), children: [
               /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "qandeel-mode-top", children: [
