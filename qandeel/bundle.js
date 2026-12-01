@@ -26093,6 +26093,21 @@
     } }
   ];
   var UP_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
+  var BOONS = [
+    { id: "boon:oil", name: "\u0628\u0631\u0643\u0629 \u0627\u0644\u0632\u064A\u062A", desc: "\u0627\u0644\u0641\u0627\u0646\u0648\u0633 \u064A\u062A\u0645\u0644\u0649 \u0632\u064A\u062A \u0639\u0644\u0649 \u0627\u0644\u0622\u062E\u0631", icon: "\u{1FAD7}", max: 1, apply: (g) => {
+      g.oil = g.oilCap;
+    } },
+    { id: "boon:heal", name: "\u0628\u0631\u0643\u0629 \u0627\u0644\u0634\u0641\u0627\u0621", desc: "\u0642\u0644\u0628\u064A\u0646 \u064A\u0631\u062C\u0639\u0648\u0627 \u062D\u0627\u0644\u064B\u0627", icon: "\u2600", max: 1, apply: (g) => {
+      g.player.hp = Math.min(g.player.maxHp, g.player.hp + 2);
+    } },
+    { id: "boon:coins", name: "\u0628\u0631\u0643\u0629 \u0627\u0644\u0639\u0645\u0644\u0627\u062A", desc: "+\u0662\u0665 \u0639\u0645\u0644\u0629 \u0639\u0644\u0649 \u0622\u062E\u0631 \u0627\u0644\u0644\u064A\u0644\u0629", icon: "\u{1FA99}", max: 1, apply: (g) => {
+      g.runCoins += 25;
+    } },
+    { id: "boon:score", name: "\u0628\u0631\u0643\u0629 \u0627\u0644\u0646\u0648\u0631", desc: "+\u0661\u0665\u0660 \u0646\u0642\u0637\u0629", icon: "\u2728", max: 1, apply: (g) => {
+      g.score += 150;
+    } }
+  ];
+  var BOON_BY_ID = Object.fromEntries(BOONS.map((u) => [u.id, u]));
   var clamp3 = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
   var rand2 = (a, b) => a + Math.random() * (b - a);
   var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -29019,7 +29034,9 @@
       this.choices = this.rollChoices();
       if (!this.choices.length) {
         this.pendingLevels = 0;
-        this.score += 100;
+        this.score += 150;
+        this.oil = this.oilCap;
+        this.addText(CX2, 232, "\u0628\u0631\u0643\u0629 \u0627\u0644\u0644\u064A\u0644", C2.gold, 14, 1.8);
         return;
       }
       this.phase = "levelup";
@@ -29046,20 +29063,41 @@
       const skills = normal.filter((u) => u.skill);
       if (skills.length && this.wave >= 2 && Math.random() < 0.5 && !out.some((u) => u.skill)) out[0] = pick(skills);
       if (curses.length && this.wave >= 3 && Math.random() < 0.24 && out.length >= 2) out[out.length - 1] = pick(curses);
-      if (out.length < 3) {
-        for (const c of curses) {
-          if (out.length >= 3) break;
-          if (!out.some((o) => o.id === c.id)) out.push(c);
+      const uniq = (list) => {
+        const seen = /* @__PURE__ */ new Set();
+        return list.filter((u) => seen.has(u.id) ? false : (seen.add(u.id), true));
+      };
+      let pool = uniq(out);
+      if (pool.length < 3) {
+        for (const c of uniq(curses)) {
+          if (pool.length >= 3) break;
+          if (!pool.some((o) => o.id === c.id)) pool.push(c);
         }
       }
       const lost = [1, 2, 3].filter((f) => !p.formsOwned.includes(f));
       const formChoice = [];
-      if (lost.length && this.wave >= 2 && Math.random() < 0.4 && out.length >= 2) {
+      if (lost.length && this.wave >= 2 && Math.random() < 0.4 && pool.length >= 2) {
         const f = pick(lost);
-        out.pop();
+        pool = pool.slice(0, -1);
         formChoice.push({ id: `form:${f}`, name: FORMS[f].name, desc: FORMS[f].desc, icon: FORMS[f].icon, curse: false, skill: false, form: true, rank: 1, max: 1 });
       }
-      return out.map((u) => ({ id: u.id, name: u.name, desc: u.desc, icon: u.icon, curse: !!u.curse, skill: !!u.skill, rank: (this.taken[u.id] ?? 0) + 1, max: u.max })).concat(formChoice);
+      const cards = pool.map((u) => {
+        const owned = this.taken[u.id] ?? 0;
+        return { id: u.id, name: u.name, desc: u.desc, icon: u.icon, curse: !!u.curse, skill: !!u.skill, rank: owned + 1, max: u.max, owned, last: owned + 1 >= u.max };
+      }).concat(formChoice);
+      if (cards.length < 3) {
+        const boons = BOONS.filter((b) => (b.id !== "boon:heal" || p.hp < p.maxHp) && (b.id !== "boon:oil" || this.oil < this.oilCap));
+        for (let i = boons.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [boons[i], boons[j]] = [boons[j], boons[i]];
+        }
+        for (const b of boons) {
+          if (cards.length >= 3) break;
+          if (cards.some((c) => c.id === b.id)) continue;
+          cards.push({ id: b.id, name: b.name, desc: b.desc, icon: b.icon, curse: false, skill: false, rank: 1, max: 1 });
+        }
+      }
+      return cards;
     }
     chooseUpgrade(id) {
       if (this.phase !== "levelup") return;
@@ -29069,10 +29107,16 @@
         if (!this.player.formsOwned.includes(f)) this.player.formsOwned.push(f);
         this.setForm(f);
       } else {
-        const def = UP_BY_ID[id];
-        if (!def) return;
-        def.apply(this);
-        this.taken[id] = (this.taken[id] ?? 0) + 1;
+        const up = UP_BY_ID[id];
+        if (up) {
+          if ((this.taken[id] ?? 0) >= up.max) return;
+          up.apply(this);
+          this.taken[id] = (this.taken[id] ?? 0) + 1;
+        } else {
+          const boon = BOON_BY_ID[id];
+          if (!boon) return;
+          boon.apply(this);
+        }
       }
       this.pendingLevels = Math.max(0, this.pendingLevels - 1);
       this.sfx.pickup();
@@ -31664,10 +31708,9 @@
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "qandeel-shop-note", children: "\u062A\u0642\u062F\u0631 \u062A\u0627\u062E\u062F \u0631\u0648\u062D\u064A\u0646 \u0628\u0633 \u0641\u064A \u0627\u0644\u0644\u064A\u0644\u0629. \u0627\u062E\u062A\u0627\u0631\u0647\u0645 \u0645\u0646 \u0647\u0646\u0627\u060C \u0648\u0647\u064A\u0644\u0641\u0651\u0648\u0627 \u062D\u0648\u0627\u0644\u064A\u0646 \u0627\u0644\u062A\u0646\u064A\u0646 \u0645\u0646 \u0623\u0648\u0644 \u062B\u0627\u0646\u064A\u0629." })
       ] }),
       tab === "blessings" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "qandeel-shop-list", children: [
-        BLESSINGS.map((b) => {
+        BLESSINGS.filter((b) => (upgrades[b.id] ?? 0) < b.max).map((b) => {
           const lvl = upgrades[b.id] ?? 0;
-          const maxed = lvl >= b.max;
-          const price = maxed ? 0 : b.price[lvl];
+          const price = b.price[lvl];
           return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "qandeel-shop-item", children: [
             /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "qandeel-shop-text", children: [
               /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("strong", { children: [
@@ -31682,9 +31725,11 @@
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: b.desc }),
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "qandeel-shop-how", children: "\u062F\u0627\u064A\u0645\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647" })
             ] }),
-            maxed ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "qandeel-locked", children: "\u062E\u0644\u0635\u062A" }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "qandeel-buy", disabled: coins < price, onClick: () => onBlessing(b.id), children: coins < price ? `\u0646\u0627\u0642\u0635 ${price - coins}` : `\u0627\u0634\u062A\u0631\u0650 ${price}` })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "qandeel-buy", disabled: coins < price, onClick: () => onBlessing(b.id), children: coins < price ? `\u0646\u0627\u0642\u0635 ${price - coins}` : `\u0627\u0634\u062A\u0631\u0650 ${price}` })
           ] }, b.id);
         }),
+        BLESSINGS.some((b) => (upgrades[b.id] ?? 0) >= b.max) && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "qandeel-shop-note", children: "\u0627\u0644\u0628\u0631\u0643\u0627\u062A \u0627\u0644\u0644\u064A \u062E\u0644\u0635\u062A \u0628\u062A\u062A\u0634\u0627\u0644 \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629\u060C \u0648\u0645\u0634 \u0628\u062A\u0631\u062C\u0639 \u062A\u0627\u0646\u064A." }),
+        BLESSINGS.every((b) => (upgrades[b.id] ?? 0) >= b.max) && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "qandeel-shop-note", children: "\u0643\u0644 \u0627\u0644\u0628\u0631\u0643\u0627\u062A \u062E\u0644\u0635\u062A. \u0628\u0642\u0649 \u0645\u0639\u0627\u0643 \u0643\u0644 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u0628\u064A\u062A \u062F\u0647." }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "qandeel-shop-note", children: "\u0627\u0644\u0628\u0631\u0643\u0627\u062A \u0628\u062A\u0641\u0636\u0644 \u0645\u0639\u0627\u0643 \u0641\u064A \u0643\u0644 \u0644\u064A\u0644\u0629\u060C \u0648\u0628\u062A\u062A\u0637\u0628\u0642 \u0645\u0646 \u0623\u0648\u0644 \u062B\u0627\u0646\u064A\u0629." })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "qandeel-cta", onClick: onClose, children: "\u0631\u062C\u0648\u0639" })
@@ -32600,14 +32645,15 @@
                     choice.skill && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("em", { className: "qandeel-skill-tag", children: "\u0645\u0647\u0627\u0631\u0629" }),
                     choice.form && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("em", { className: "qandeel-skill-tag", children: "\u0634\u0643\u0644" }),
                     choice.name,
-                    choice.max > 1 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("small", { children: [
+                    choice.max > 1 && (choice.owned ?? 0) > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("small", { children: [
                       " ",
                       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("bdi", { children: [
-                        choice.rank,
+                        choice.owned,
                         "/",
                         choice.max
                       ] })
-                    ] })
+                    ] }),
+                    choice.max > 1 && choice.last && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("em", { className: "qandeel-owned", children: "\u0627\u0644\u0623\u062E\u064A\u0631\u0629" })
                   ] }),
                   /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: choice.desc })
                 ] })
