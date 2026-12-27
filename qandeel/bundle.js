@@ -26597,8 +26597,8 @@
   }
 
   // ../qandeel/src/game/game.ts
-  var DRAGON_ART = 1.72;
-  var ENEMY_ART = 1.4;
+  var DRAGON_ART = 1.3;
+  var ENEMY_ART = 1.26;
   var VIEW_W2 = 360;
   var VIEW_H2 = 540;
   var CX2 = VIEW_W2 / 2;
@@ -28766,7 +28766,7 @@
         y = py;
       } else if (side === 0) {
         x = rand2(24, VIEW_W2 - 24);
-        y = 40;
+        y = 62;
       } else if (side === 1) {
         x = rand2(24, VIEW_W2 - 24);
         y = VIEW_H2 + 14;
@@ -31276,7 +31276,16 @@
         ctx.stroke();
         ctx.setLineDash([]);
       }
-      const sk = SKIN_BY_ID[this.skin] ?? SKIN_BY_ID.nour;
+      const rawSk = SKIN_BY_ID[this.skin] ?? SKIN_BY_ID.nour;
+      const night = (hex, amt) => {
+        const n = parseInt(hex.replace("#", ""), 16);
+        const r0 = n >> 16 & 255;
+        const g0 = n >> 8 & 255;
+        const b0 = n & 255;
+        const mix = (c, t) => Math.round(c + (t - c) * amt);
+        return `rgb(${mix(r0, 18)},${mix(g0, 14)},${mix(b0, 34)})`;
+      };
+      const sk = { ...rawSk, body1: night(rawSk.body1, 0.4), body2: night(rawSk.body2, 0.55) };
       const flameC = FLAME_BY_ID[this.flame]?.color ?? sk.glow;
       const oilOut = this.oil <= 0;
       const oilLow = !oilOut && this.oil < this.oilCap * 0.3;
@@ -31299,15 +31308,15 @@
       const tipLag = ease(beat - 0.55) * flyAmt;
       const breath = 1 + Math.sin(this.time * 2.1) * 0.035;
       const bob = Math.sin(p.step * 1.2) * 0.6 + Math.sin(this.time * 2.1) * 0.35;
-      const headX = r * 1.3;
-      const headY = r * -1.35 + bob;
+      const headX = r * 1.16;
+      const headY = r * -1.12 + bob;
       const maneC = st === "void" || st === "ink" ? "rgba(248,242,232,0.95)" : sk.body1;
       const gemC = st === "void" ? "rgba(200,120,255,1)" : st === "armored" ? "rgba(140,180,255,1)" : sk.eye;
       const wing = (near, extra = 0) => {
-        const span = r * ((near ? 2.5 : 2.9) + extra);
-        const ang = (near ? -2.15 : -2.45) - flap * (near ? 0.22 : 0.12);
-        const ox = r * (near ? 0 : -0.25);
-        const oy = r * (near ? -0.5 : -0.75) + bob;
+        const span = r * ((near ? 2.8 : 3.3) + extra);
+        const ang = (near ? -2.05 : -2.62) - flap * (near ? 0.24 : 0.16);
+        const ox = r * (near ? 0 : -0.42);
+        const oy = r * (near ? -0.48 : -0.62) + bob;
         const wx = ox + Math.cos(ang) * span * 0.48;
         const wy = oy + Math.sin(ang) * span * 0.48;
         const fing = (da, len) => ({ x: wx + Math.cos(ang + da) * len, y: wy + Math.sin(ang + da) * len });
@@ -31315,8 +31324,8 @@
         const f2 = fing(0.52, span * (0.5 + tipLag * 0.04));
         const f3 = fing(0.92, span * (0.42 + tipLag * 0.05));
         const torn = (a, b) => ({
-          x: (a.x + b.x) / 2 + (wx - (a.x + b.x) / 2) * 0.42,
-          y: (a.y + b.y) / 2 + (wy - (a.y + b.y) / 2) * 0.42
+          x: (a.x + b.x) / 2 + (wx - (a.x + b.x) / 2) * 0.24,
+          y: (a.y + b.y) / 2 + (wy - (a.y + b.y) / 2) * 0.24
         });
         const n1 = torn(f1, f2);
         const n2 = torn(f2, f3);
@@ -31478,13 +31487,28 @@
       torso();
       ctx.fillStyle = sheen;
       ctx.fill();
-      ctx.fillStyle = rgba(sk.body2, 0.32);
+      ctx.fillStyle = rgba(sk.body1, 0.85);
+      ctx.beginPath();
+      ctx.ellipse(r * 0.44, r * -0.1 + bob, r * 0.52, r * 0.46, -0.35, 0, TAU4);
+      ctx.fill();
+      ctx.fillStyle = rgba(sk.body2, 0.45);
+      ctx.beginPath();
+      ctx.ellipse(r * -0.86, r * 0.12 + bob, r * 0.44, r * 0.5, 0.22, 0, TAU4);
+      ctx.fill();
+      ctx.fillStyle = rgba(sk.body2, 0.3);
       ctx.beginPath();
       ctx.ellipse(r * -0.52, r * 0.2 + bob, r * 0.5, r * 0.4, -0.28, 0, TAU4);
       ctx.fill();
       ctx.strokeStyle = rgba(sk.wing1, st === "ink" || st === "void" ? 0.75 : 0.5);
       ctx.lineWidth = st === "ink" || st === "void" ? 1.6 : 1.1;
       torso();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(r * -1.12, r * -0.22 + bob);
+      ctx.quadraticCurveTo(r * -0.85, r * -0.62 * breath + bob, r * -0.2, r * -0.56 * breath + bob);
+      ctx.quadraticCurveTo(r * 0.5, r * -0.5 * breath + bob, r * 0.78, r * 0.02 + bob);
+      ctx.strokeStyle = "rgba(255,236,196,0.72)";
+      ctx.lineWidth = 1.9;
       ctx.stroke();
       ctx.strokeStyle = rgba(sk.wing2, 0.45);
       ctx.lineWidth = 0.9;
@@ -31556,10 +31580,10 @@
       }
       const neck = () => {
         ctx.beginPath();
-        ctx.moveTo(r * 0.34, r * -0.16 + bob);
-        ctx.quadraticCurveTo(r * 1.02, r * -0.72 + bob, headX - r * 0.3, headY + r * 0.06);
-        ctx.lineTo(headX - r * 0.1, headY + r * 0.3);
-        ctx.quadraticCurveTo(r * 0.94, r * -0.3 + bob, r * 0.66, r * 0.24 + bob);
+        ctx.moveTo(r * 0.3, r * -0.24 + bob);
+        ctx.quadraticCurveTo(r * 0.98, r * -0.78 + bob, headX - r * 0.28, headY + r * 0.06);
+        ctx.lineTo(headX - r * 0.04, headY + r * 0.34);
+        ctx.quadraticCurveTo(r * 1, r * -0.24 + bob, r * 0.72, r * 0.3 + bob);
         ctx.closePath();
       };
       neck();
@@ -31601,15 +31625,15 @@
       }
       ctx.save();
       ctx.translate(headX, headY);
-      ctx.scale(1.22, 1.22);
+      ctx.scale(0.92, 0.92);
       ctx.translate(-headX, -headY);
       const headShape = () => {
         ctx.beginPath();
         ctx.moveTo(headX - r * 0.54, headY - r * 0.06);
         ctx.quadraticCurveTo(headX - r * 0.66, headY - r * 0.52, headX - r * 0.12, headY - r * 0.5);
         ctx.quadraticCurveTo(headX + r * 0.28, headY - r * 0.46, headX + r * 0.46, headY - r * 0.16);
-        ctx.quadraticCurveTo(headX + r * 0.82, headY - r * 0.12, headX + r * 0.84, headY + r * 0.04);
-        ctx.quadraticCurveTo(headX + r * 0.84, headY + r * 0.18, headX + r * 0.54, headY + r * 0.2);
+        ctx.quadraticCurveTo(headX + r * 0.64, headY - r * 0.1, headX + r * 0.66, headY + r * 0.04);
+        ctx.quadraticCurveTo(headX + r * 0.66, headY + r * 0.18, headX + r * 0.5, headY + r * 0.2);
         ctx.quadraticCurveTo(headX + r * 0.26, headY + r * 0.32, headX + r * 0.02, headY + r * 0.34);
         ctx.quadraticCurveTo(headX - r * 0.42, headY + r * 0.34, headX - r * 0.54, headY + r * 0.1);
         ctx.closePath();
@@ -31710,7 +31734,7 @@
       ctx.fill();
       ctx.fillStyle = "rgba(50,28,26,0.55)";
       ctx.beginPath();
-      ctx.ellipse(headX + r * 0.68, headY + r * 0.02, 0.9, 0.6, 0.3, 0, TAU4);
+      ctx.ellipse(headX + r * 0.54, headY + r * 0.02, 0.9, 0.6, 0.3, 0, TAU4);
       ctx.fill();
       ctx.strokeStyle = rgba(sk.wing2, 0.9);
       ctx.lineWidth = 1.1;
@@ -31769,7 +31793,7 @@
       const hx = headX - r * 1.35;
       const hy = headY - r * 1.35;
       const lx = hx - 4.5 + Math.cos(this.time * 1.4) * 1.2;
-      const ly = hy + 6.5 + Math.sin(this.time * 1.8) * 2;
+      const ly = hy + 7.4 + Math.sin(this.time * 1.8) * 2;
       ctx.strokeStyle = "rgba(255,248,234,0.6)";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -31777,21 +31801,28 @@
       ctx.lineTo(lx, ly - 3.4);
       ctx.stroke();
       const lampA = oilOut ? 0.3 : oilLow ? 0.5 + 0.35 * Math.sin(this.time * 9) : 0.9;
-      if (!oilOut) this.glow(ctx, lx, ly, 8, flameC, lampA);
+      if (!oilOut) this.glow(ctx, lx, ly, 13, flameC, lampA * 0.85);
       ctx.globalAlpha = (blink ? 0.45 : 1) * lampA;
-      ctx.fillStyle = sk.lantern;
+      ctx.fillStyle = flameC;
       ctx.beginPath();
-      ctx.arc(lx, ly, 2.8, 0, TAU4);
+      ctx.moveTo(lx, ly - 4.6);
+      ctx.lineTo(lx + 3.2, ly);
+      ctx.lineTo(lx, ly + 4.6);
+      ctx.lineTo(lx - 3.2, ly);
+      ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = rgba(sk.wing2, 0.95);
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 2.8, 0, TAU4);
+      ctx.lineWidth = 1.2;
       ctx.stroke();
+      ctx.strokeStyle = "rgba(255,244,214,0.8)";
+      ctx.lineWidth = 0.9;
       ctx.beginPath();
-      ctx.moveTo(lx - 1.6, ly - 3.2);
-      ctx.lineTo(lx + 1.6, ly - 3.2);
+      ctx.arc(lx, ly - 5.6, 1.7, 0, TAU4);
       ctx.stroke();
+      ctx.fillStyle = "rgba(255,252,236,0.95)";
+      ctx.beginPath();
+      ctx.arc(lx, ly, 1.5, 0, TAU4);
+      ctx.fill();
       ctx.globalAlpha = blink ? 0.45 : 1;
       if (sk.extra === "spark") {
         for (let k = 0; k < 3; k++) {
