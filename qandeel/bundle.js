@@ -26583,7 +26583,8 @@
     if (typeof document !== "undefined") {
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      window.dispatchEvent(new CustomEvent("qandeel-lang", { detail: lang }));
+      const next2 = lang;
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent("qandeel-lang", { detail: next2 })));
     }
   }
   function tr(s) {
