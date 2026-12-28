@@ -25884,7 +25884,7 @@
     {
       id: "jelly",
       name: "\u0642\u0646\u062F\u064A\u0644 \u0627\u0644\u0628\u062D\u0631",
-      desc: "\u0642\u0628\u0629 \u0646\u0648\u0631 \u0628\u062A\u0646\u0628\u0636\u060C \u0648\u0634\u0631\u0627\u064A\u0637 \u0628\u062A\u0637\u0641\u0648 \u0648\u0631\u0627\u060C \u0648\u0641\u064A \u0622\u062E\u0631 \u0643\u0644 \u062E\u064A\u0637 \u0634\u0631\u0627\u0631\u0629 \u0635\u063A\u064A\u0631\u0629.",
+      desc: "\u0642\u0628\u0629 \u0646\u0648\u0631 \u0628\u062A\u0646\u0628\u0636 \u0641\u064A \u0627\u0644\u0636\u0644\u0645\u0629\u060C \u0648\u062F\u0631\u0627\u0639\u0627\u062A\u0647\u0627 \u0648\u0634\u0631\u0627\u064A\u0637\u0647\u0627 \u0628\u062A\u0637\u0641\u0648 \u0648\u0631\u0627\u060C \u0648\u0641\u064A \u0622\u062E\u0631 \u0643\u0644 \u062E\u064A\u0637 \u0634\u0631\u0627\u0631\u0629 \u0635\u063A\u064A\u0631\u0629.",
       how: "\u0645\u0639\u0627\u0643 \u0645\u0646 \u0627\u0644\u0623\u0648\u0644"
     },
     {
@@ -25895,6 +25895,12 @@
     }
   ];
   var SHAPE_BY_ID = Object.fromEntries(SHAPES.map((s) => [s.id, s]));
+  var DEFAULT_SHAPE = "jelly";
+  var PLAYABLE_SHAPES = ["jelly"];
+  var SHAPES_OFFERED = SHAPES.filter((s) => PLAYABLE_SHAPES.includes(s.id));
+  function resolveShape(v) {
+    return isShapeId(v ?? void 0) && PLAYABLE_SHAPES.includes(v) ? v : DEFAULT_SHAPE;
+  }
   function isShapeId(v) {
     return v === "fennec" || v === "jelly" || v === "dragon";
   }
@@ -26211,17 +26217,23 @@
     const pulse = Math.sin(f.time * 2.9 + f.step * 0.5);
     const dash = f.dash ? 1 : 0;
     const threads = [
-      { x: -0.34, len: 0.52, w: 0.125, ph: 0.4, lit: false },
-      { x: -0.1, len: 0.64, w: 0.125, ph: 1.6, lit: false },
-      { x: 0.16, len: 0.6, w: 0.125, ph: 2.9, lit: false },
-      { x: 0.4, len: 0.48, w: 0.11, ph: 4.1, lit: false },
-      { x: -0.62, len: 1, w: 0.1, ph: 0.9, lit: true },
-      { x: 0.62, len: 1, w: 0.1, ph: 3.4, lit: true }
+      { x: -0.52, len: 0.5, w: 0.1, ph: 0.4, lit: false },
+      { x: -0.26, len: 0.62, w: 0.1, ph: 1.6, lit: false },
+      { x: 0.02, len: 0.7, w: 0.11, ph: 2.9, lit: false },
+      { x: 0.28, len: 0.6, w: 0.1, ph: 4.1, lit: false },
+      { x: 0.52, len: 0.48, w: 0.09, ph: 5.2, lit: false },
+      { x: -0.8, len: 0.98, w: 0.085, ph: 0.9, lit: true },
+      { x: 0.8, len: 0.98, w: 0.085, ph: 3.4, lit: true },
+      { x: -0.64, len: 0.82, w: 0.07, ph: 2.2, lit: true },
+      { x: 0.64, len: 0.82, w: 0.07, ph: 5, lit: true }
     ];
-    if (f.evo >= 1.14) {
-      threads.push({ x: -0.82, len: 0.8, w: 0.075, ph: 2.2, lit: true });
-      threads.push({ x: 0.82, len: 0.8, w: 0.075, ph: 5, lit: true });
-    }
+    if (f.evo >= 1.14) threads.push({ x: 0, len: 1.08, w: 0.075, ph: 1.1, lit: true });
+    const arms = [
+      { x: -0.34, len: 0.52, ph: 0.2, sway: 1 },
+      { x: -0.11, len: 0.64, ph: 1.9, sway: -1 },
+      { x: 0.13, len: 0.6, ph: 3.3, sway: 1 },
+      { x: 0.36, len: 0.5, ph: 4.6, sway: -1 }
+    ];
     return {
       r,
       sk: f.sk,
@@ -26229,46 +26241,77 @@
       time: f.time,
       bob: f.bob * 0.8 - pulse * r * 0.14,
       pulse,
-      bellX: 1 - pulse * 0.09 - dash * 0.06,
-      bellY: 1 + pulse * 0.13 + dash * 0.05,
+      bellX: 1 - pulse * 0.08 - dash * 0.05,
+      bellY: 1 + pulse * 0.12 + dash * 0.05,
       dash,
       hurt: f.hurt,
       lookX: Math.cos(f.aim),
       lookY: Math.sin(f.aim) * 0.6,
       driftX: clamp3(f.moveX, -1, 1),
       driftY: clamp3(f.moveY, -1, 1),
-      threads
+      evo: f.evo,
+      threads,
+      arms
     };
   }
   function jellyThread(ctx, p, t) {
     const r = p.r;
-    const sway = Math.sin(p.time * 2.1 + t.ph) * r * 0.3 + p.driftX * r * 0.55;
-    const drag = p.driftY * r * 0.32;
+    const sway = Math.sin(p.time * 2.1 + t.ph) * r * 0.34 + p.driftX * r * 0.6;
+    const drag = p.driftY * r * 0.34;
     const x0 = t.x * r;
-    const y0 = p.bob + r * 0.34;
-    const x1 = x0 + sway * 0.5;
+    const y0 = p.bob + r * 0.3;
+    const x1 = x0 + sway * 0.45;
     const y1 = y0 + r * t.len * 0.4;
-    const x2 = x0 - sway * 0.55;
+    const x2 = x0 - sway * 0.5;
     const y2 = y0 + r * t.len * 0.75;
     const x3 = x0 + sway * 0.85;
     const y3 = y0 + r * t.len + drag;
     ctx.save();
-    ctx.strokeStyle = t.lit ? rgba(p.raw.lantern, 0.95) : rgba(p.raw.glow, 0.72);
-    ctx.lineWidth = r * t.w * 0.85;
     ctx.lineCap = "round";
+    ctx.strokeStyle = t.lit ? rgba(p.raw.lantern, 0.2) : rgba(p.raw.glow, 0.15);
+    ctx.lineWidth = r * t.w * 2.6;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.bezierCurveTo(x1, y1, x2, y2, x3, y3);
+    ctx.stroke();
+    ctx.strokeStyle = t.lit ? rgba(p.raw.lantern, 0.95) : rgba(p.raw.glow, 0.82);
+    ctx.lineWidth = r * t.w;
     ctx.beginPath();
     ctx.moveTo(x0, y0);
     ctx.bezierCurveTo(x1, y1, x2, y2, x3, y3);
     ctx.stroke();
     if (t.lit) {
       const tw = 0.5 + 0.5 * Math.sin(p.time * 5 + t.ph);
-      glow2(ctx, x3, y3, r * 0.6, p.raw.lantern, 0.45 * tw);
-      ctx.fillStyle = `rgba(255,253,245,${0.5 + 0.45 * tw})`;
+      glow2(ctx, x3, y3, r * 0.72, p.raw.lantern, 0.5 * tw);
+      ctx.fillStyle = `rgba(255,253,245,${0.6 + 0.4 * tw})`;
       ctx.beginPath();
-      ctx.arc(x3, y3, r * (0.09 + 0.03 * tw), 0, TAU4);
+      ctx.arc(x3, y3, r * (0.1 + 0.035 * tw), 0, TAU4);
       ctx.fill();
     }
     ctx.restore();
+  }
+  function jellyArms(ctx, p) {
+    const r = p.r;
+    for (const a of p.arms) {
+      const sway = Math.sin(p.time * 1.7 + a.ph) * r * 0.24 + p.driftX * r * 0.38;
+      const x0 = a.x * r;
+      const y0 = p.bob + r * 0.24;
+      const y1 = y0 + r * a.len * 0.55;
+      const y2 = y0 + r * a.len;
+      const ex = x0 - sway * 0.45 + a.sway * r * 0.2;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.bezierCurveTo(x0 + sway * 0.85, y1, x0 - sway * 1.15 + a.sway * r * 0.1, y2 - r * 0.08, ex, y2);
+      ctx.strokeStyle = rgba(p.raw.glow, 0.32);
+      ctx.lineWidth = r * 0.3;
+      ctx.stroke();
+      ctx.strokeStyle = rgba(p.raw.lantern, 0.5);
+      ctx.lineWidth = r * 0.1;
+      ctx.stroke();
+      ctx.restore();
+    }
   }
   function jellyBell(ctx, p) {
     const r = p.r;
@@ -26277,63 +26320,111 @@
     ctx.scale(p.bellX, p.bellY);
     const bell = () => {
       ctx.beginPath();
-      ctx.moveTo(-r * 1.1, 0);
-      ctx.bezierCurveTo(-r * 1.16, -r * 1.06, r * 1.16, -r * 1.06, r * 1.1, 0);
-      ctx.quadraticCurveTo(0, r * 0.34, -r * 1.1, 0);
+      ctx.moveTo(-r * 1.16, 0);
+      ctx.bezierCurveTo(-r * 1.22, -r * 1.16, r * 1.22, -r * 1.16, r * 1.16, 0);
+      ctx.quadraticCurveTo(0, r * 0.36, -r * 1.16, 0);
       ctx.closePath();
     };
     bell();
-    ctx.strokeStyle = "rgba(10,6,18,0.5)";
-    ctx.lineWidth = r * 0.2;
+    ctx.strokeStyle = "rgba(8,5,16,0.62)";
+    ctx.lineWidth = r * 0.24;
     ctx.stroke();
-    const bg = ctx.createLinearGradient(0, -r * 0.85, 0, r * 0.15);
-    bg.addColorStop(0, rgba(p.sk.body1, 0.9));
-    bg.addColorStop(0.55, rgba(p.raw.glow, 0.9));
-    bg.addColorStop(1, rgba(p.raw.lantern, 0.98));
-    ctx.fillStyle = bg;
+    const bg = ctx.createLinearGradient(0, -r * 0.95, 0, r * 0.2);
+    bg.addColorStop(0, rgba(p.sk.body1, 0.92));
+    bg.addColorStop(0.5, rgba(p.raw.glow, 0.92));
+    bg.addColorStop(1, rgba(p.raw.lantern, 0.99));
     bell();
+    ctx.fillStyle = bg;
     ctx.fill();
-    glow2(ctx, 0, r * 0.02, r * 0.95, p.raw.lantern, 0.8);
-    ctx.strokeStyle = rgba(p.raw.wing1, 0.35);
-    ctx.lineWidth = r * 0.055;
-    for (const k of [-0.62, -0.32, 0, 0.32, 0.62]) {
+    glow2(ctx, 0, -r * 0.24, r * 0.82, p.raw.lantern, 0.5);
+    const core = ctx.createRadialGradient(0, -r * 0.34, 0, 0, -r * 0.34, r * 0.56);
+    core.addColorStop(0, "rgba(255,253,245,0.92)");
+    core.addColorStop(0.55, rgba(p.raw.lantern, 0.45));
+    core.addColorStop(1, rgba(p.raw.lantern, 0));
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.34, r * 0.54, r * 0.42, 0, 0, TAU4);
+    ctx.fill();
+    ctx.strokeStyle = rgba(p.raw.wing1, 0.3);
+    ctx.lineWidth = r * 0.05;
+    for (const k of [-0.66, -0.34, 0, 0.34, 0.66]) {
       ctx.beginPath();
-      ctx.moveTo(k * r * 0.1, -r * 0.66);
-      ctx.quadraticCurveTo(k * r * 1.02, -r * 0.22, k * r * 0.94, 0);
+      ctx.moveTo(k * r * 0.1, -r * 0.72);
+      ctx.quadraticCurveTo(k * r * 1.12, -r * 0.24, k * r * 1.06, 0);
       ctx.stroke();
     }
     bell();
     ctx.strokeStyle = rgba(p.raw.wing1, 0.95);
+    ctx.lineWidth = r * 0.1;
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,253,245,0.5)";
     ctx.lineWidth = r * 0.09;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.1, r * 0.84, Math.PI * 1.1, Math.PI * 1.4);
     ctx.stroke();
     ctx.restore();
   }
-  function jellySkirt(ctx, p) {
+  function jellyFrill(ctx, p) {
     const r = p.r;
     ctx.save();
     ctx.translate(0, p.bob);
     ctx.scale(p.bellX, p.bellY);
-    ctx.strokeStyle = rgba(p.raw.wing1, 0.8);
-    ctx.lineWidth = r * 0.07;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    for (let i = 0; i <= 6; i++) {
-      const x = -r * 0.97 + i / 6 * r * 1.94;
-      const y = i % 2 ? r * 0.28 : r * 0.1;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    ctx.lineCap = "round";
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+      const x = -r * 1.02 + i / (n - 1) * r * 2.04;
+      const wave = Math.sin(p.time * 2.6 + i * 0.9) * r * 0.05;
+      const depth = (i % 2 ? 0.32 : 0.2) * r + wave;
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.13, r * 0.06);
+      ctx.quadraticCurveTo(x, depth, x + r * 0.13, r * 0.06);
+      ctx.strokeStyle = rgba(p.raw.wing1, i % 2 ? 0.78 : 0.5);
+      ctx.lineWidth = r * 0.06;
+      ctx.stroke();
     }
-    ctx.stroke();
     ctx.restore();
   }
   function jellyFace(ctx, p) {
     const r = p.r;
     const blink = Math.sin(p.time * 0.9) > 0.97 ? 0.25 : 1;
     ctx.save();
-    ctx.translate(0, p.bob + r * 0.02);
+    ctx.translate(0, p.bob - r * 0.04);
     ctx.scale(p.bellX, p.bellY);
-    beastEye(ctx, -r * 0.28, 0, r * 0.17, p.lookX, p.lookY, blink);
-    beastEye(ctx, r * 0.28, 0, r * 0.17, p.lookX, p.lookY, blink);
+    beastEye(ctx, -r * 0.29, 0, r * 0.18, p.lookX, p.lookY, blink);
+    beastEye(ctx, r * 0.29, 0, r * 0.18, p.lookX, p.lookY, blink);
+    ctx.restore();
+  }
+  function jellyMotes(ctx, p) {
+    const r = p.r;
+    for (let i = 0; i < 5; i++) {
+      const life = (p.time * 0.32 + i * 0.21) % 1;
+      const x = Math.sin(i * 1.7 + p.time * 0.9) * r * 1.5 - p.driftX * r * life * 1.8;
+      const y = p.bob + r * 0.4 + life * r * 2 - p.driftY * r * 0.7;
+      glow2(ctx, x, y, r * 0.3, p.raw.lantern, Math.sin(life * Math.PI) * 0.35);
+    }
+  }
+  function jellyCrown(ctx, p) {
+    if (p.evo < 1.14) return;
+    const r = p.r;
+    const lift = r * (1.2 + 0.06 * Math.sin(p.time * 2));
+    ctx.save();
+    ctx.strokeStyle = rgba(p.raw.lantern, 0.4);
+    ctx.lineWidth = r * 0.05;
+    ctx.beginPath();
+    ctx.arc(0, p.bob, lift, Math.PI * 1.18, Math.PI * 1.82);
+    ctx.stroke();
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI * 1.18 + i / 6 * Math.PI * 0.64;
+      const x = Math.cos(a) * lift;
+      const y = p.bob + Math.sin(a) * lift;
+      const tw = 0.5 + 0.5 * Math.sin(p.time * 3 + i);
+      glow2(ctx, x, y, r * 0.34, p.raw.lantern, 0.35 + 0.25 * tw);
+      ctx.fillStyle = `rgba(255,253,245,${0.6 + 0.35 * tw})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.055, 0, TAU4);
+      ctx.fill();
+    }
     ctx.restore();
   }
   function drawJelly(ctx, f) {
@@ -26344,11 +26435,14 @@
       ctx.translate(Math.sin(p.time * 90) * 1.2, 0);
       ctx.scale(1.05, 0.97);
     }
-    glow2(ctx, 0, p.bob, r * 2.6, p.raw.lantern, 0.18);
+    glow2(ctx, 0, p.bob - r * 0.15, r * 3.1, p.raw.lantern, 0.16 + 0.06 * (1 - Math.abs(p.pulse)));
+    jellyMotes(ctx, p);
     for (const t of p.threads) jellyThread(ctx, p, t);
+    jellyArms(ctx, p);
     jellyBell(ctx, p);
-    jellySkirt(ctx, p);
+    jellyFrill(ctx, p);
     jellyFace(ctx, p);
+    jellyCrown(ctx, p);
     if (p.dash) {
       ctx.strokeStyle = rgba(p.raw.lantern, 0.45);
       ctx.lineWidth = r * 0.12;
@@ -26664,7 +26758,7 @@
     "\u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0646\u0627\u0631": "Flavours of Fire",
     "\u0643\u0644 \u0646\u0627\u0631 \u0644\u064A\u0647\u0627 \u0645\u0632\u0627\u062C: \u0627\u0644\u062C\u0645\u0631\u0629 \u0628\u062A\u0648\u062C\u0639 \u0623\u0643\u062A\u0631\u060C \u0627\u0644\u0642\u0645\u0631 \u0628\u062A\u0631\u0627\u0642 \u0623\u0648\u0633\u0639\u060C \u0648\u0627\u0644\u0631\u0648\u062D \u0628\u062A\u0631\u062C\u0651\u0639 \u0627\u0644\u0632\u064A\u062A.": "Every fire has a mood: ember hurts more, moon watches wider, and soul gives oil back.",
     "\u0627\u0644\u0623\u0631\u0648\u0627\u062D \u0627\u0644\u0631\u0641\u064A\u0642\u0629": "Companion Souls",
-    "\u0623\u0631\u0648\u0627\u062D \u0635\u063A\u064A\u0631\u0629 \u0628\u062A\u0644\u0641 \u062D\u0648\u0627\u0644\u064A\u0646 \u0627\u0644\u062A\u0646\u064A\u0646. \u0643\u0644 \u0631\u0648\u062D \u0644\u064A\u0647\u0627 \u0639\u0647\u062F: \u062F\u0631\u0639\u060C \u0644\u0645\u0651\u060C \u0643\u0634\u0641\u060C \u0634\u0641\u0627\u0621\u060C \u0634\u0631\u0631\u060C \u0623\u0648 \u0648\u0642\u062A.": "Little souls circle the dragon. Each one has a pact: ward, gather, reveal, heal, sparks, or time.",
+    "\u0623\u0631\u0648\u0627\u062D \u0635\u063A\u064A\u0631\u0629 \u0628\u062A\u0644\u0641 \u062D\u0648\u0627\u0644\u064A\u0646 \u0642\u0646\u062F\u064A\u0644\u0643. \u0643\u0644 \u0631\u0648\u062D \u0644\u064A\u0647\u0627 \u0639\u0647\u062F: \u062F\u0631\u0639\u060C \u0644\u0645\u0651\u060C \u0643\u0634\u0641\u060C \u0634\u0641\u0627\u0621\u060C \u0634\u0631\u0631\u060C \u0623\u0648 \u0648\u0642\u062A.": "Little souls circle your jellyfish. Each one has a pact: ward, gather, reveal, heal, sparks, or time.",
     "\u062F\u0641\u0627\u0639 \u0627\u0644\u0628\u0648\u0627\u0628\u0629": "Gate Defence",
     "\u0628\u064A\u0646 \u0627\u0644\u0645\u0648\u062C\u0627\u062A\u060C \u0627\u0644\u0639\u062A\u0645\u0629 \u0628\u062A\u062D\u0627\u0648\u0644 \u062A\u0639\u062F\u0651\u064A \u0628\u0648\u0627\u0628\u0629 \u0627\u0644\u0645\u0639\u0628\u062F. \u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0623\u0628\u0648\u0627\u0628 \u0648\u062D\u0637 \u0623\u062E\u062A\u0627\u0645 \u0627\u0644\u0646\u0648\u0631 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0648\u0635\u0644.": "Between waves the dark tries to get through the temple gate. Tap the doors and set the light seals before it arrives.",
     "\u0646\u064F\u0630\u064F\u0631 \u0627\u0644\u0644\u064A\u0644\u0629": "Omens of the Night",
@@ -26976,9 +27070,9 @@
     "\u0627\u0644\u0634\u0643\u0644": "Shape",
     "\u0627\u0644\u062C\u0644\u062F": "Skin",
     "\u0627\u0644\u0634\u0643\u0644 \u0628\u064A\u063A\u064A\u0651\u0631 \u0647\u064A\u0626\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u0644\u0639\u0628 \u0628\u064A\u0647 \u0628\u0633. \u0627\u0644\u062C\u0644\u062F \u0648\u0627\u0644\u0646\u0627\u0631 \u0648\u0627\u0644\u0642\u062F\u0631\u0627\u062A \u0632\u064A \u0645\u0627 \u0647\u0645 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0627\u062A\u0629.": "The shape changes only the body you play as. Skins, fire and abilities work the same on all three.",
-    "\u0627\u0644\u062C\u0644\u062F \u0628\u064A\u063A\u064A\u0651\u0631 \u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0634\u0643\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0644\u0639\u0628 \u0628\u064A\u0647\u060C \u0648\u0628\u064A\u0634\u062A\u063A\u0644 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0627\u062A\u0629: \u0627\u0644\u0641\u0646\u0643\u060C \u0627\u0644\u0642\u0646\u062F\u064A\u0644\u060C \u0648\u0627\u0644\u062A\u0646\u064A\u0646.": "A skin repaints the shape you play as, and it works on all three: the fennec, the jellyfish and the dragon.",
+    "\u0627\u0644\u062C\u0644\u062F \u0628\u064A\u063A\u064A\u0651\u0631 \u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0642\u0646\u062F\u064A\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0644\u0639\u0628 \u0628\u064A\u0647.": "A skin repaints the jellyfish you play as.",
     "\u062A\u0642\u062F\u0631 \u062A\u0627\u062E\u062F \u0631\u0648\u062D\u064A\u0646 \u0628\u0633 \u0641\u064A \u0627\u0644\u0644\u064A\u0644\u0629. \u0627\u062E\u062A\u0627\u0631\u0647\u0645 \u0645\u0646 \u0647\u0646\u0627\u060C \u0648\u0647\u064A\u0644\u0641\u0651\u0648\u0627 \u062D\u0648\u0627\u0644\u064A\u0643 \u0645\u0646 \u0623\u0648\u0644 \u062B\u0627\u0646\u064A\u0629.": "You can take only two souls a night. Pick them here and they circle you from the first second.",
-    "\u0642\u0646\u062F\u064A\u0644 \u0635\u063A\u064A\u0631 \u0645\u0646 \u0646\u0648\u0631 \u0628\u064A\u062D\u0644\u0645 \u0641\u064A \u0645\u0639\u0628\u062F \u0642\u062F\u064A\u0645. \u0627\u062E\u062A\u0627\u0631 \u0634\u0643\u0644\u0643 \u0645\u0646 \u0628\u064A\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u062A\u060C \u0648\u0627\u0633\u062D\u0628 \u0635\u0628\u0627\u0639\u0643 \u064A\u0637\u064A\u0631\u060C \u0648\u0627\u0644\u0641\u0627\u0646\u0648\u0633 \u0628\u064A\u0636\u0631\u0628 \u0644\u0648\u062D\u062F\u0647.": "A little lantern of light dreaming in an old temple. Pick your shape in the coin house, drag your finger to fly, and the lantern fires on its own.",
+    "\u0642\u0646\u062F\u064A\u0644 \u0635\u063A\u064A\u0631 \u0645\u0646 \u0646\u0648\u0631 \u0628\u064A\u062D\u0644\u0645 \u0641\u064A \u0645\u0639\u0628\u062F \u0642\u062F\u064A\u0645. \u0627\u0633\u062D\u0628 \u0635\u0628\u0627\u0639\u0643 \u064A\u0637\u064A\u0631\u060C \u0648\u0627\u0644\u0641\u0627\u0646\u0648\u0633 \u0628\u064A\u0636\u0631\u0628 \u0644\u0648\u062D\u062F\u0647.": "A little lantern of light dreaming in an old temple. Drag your finger to fly, and the lantern fires on its own.",
     "\u0642\u062F\u0631\u0627\u062A": "Abilities",
     "\u062C\u0644\u062F\u0627\u062A": "Skins",
     "\u0646\u0627\u0631": "Fire",
@@ -27059,7 +27153,7 @@
     "\u0645\u0648\u0644\u0651\u0639\u0629": "Lit",
     "\u0627\u0644\u0646\u0627\u0631 \u0628\u062A\u063A\u064A\u0651\u0631 \u0637\u0631\u064A\u0642\u0629 \u0644\u0639\u0628 \u0627\u0644\u0641\u0627\u0646\u0648\u0633 \u0643\u0644\u0647: \u0627\u0644\u0632\u064A\u062A\u060C \u0627\u0644\u0646\u0648\u0631\u060C \u0648\u0627\u0644\u0636\u0631\u0628. \u0627\u0644\u0632\u064A\u062A \u0628\u064A\u0646\u0632\u0644 \u0645\u0646 \u0627\u0644\u0639\u062A\u0645\u0629 \u0648\u0628\u064A\u0646 \u0627\u0644\u0645\u0648\u062C\u0627\u062A.": "Fire changes how the whole lantern plays: oil, light and hits. Oil drops from the dark and between waves.",
     "\u0628\u062A\u0644\u0641 \u0645\u0639\u0627\u0643": "Flies with you",
-    "\u062A\u0642\u062F\u0631 \u062A\u0627\u062E\u062F \u0631\u0648\u062D\u064A\u0646 \u0628\u0633 \u0641\u064A \u0627\u0644\u0644\u064A\u0644\u0629. \u0627\u062E\u062A\u0627\u0631\u0647\u0645 \u0645\u0646 \u0647\u0646\u0627\u060C \u0648\u0647\u064A\u0644\u0641\u0651\u0648\u0627 \u062D\u0648\u0627\u0644\u064A\u0646 \u0627\u0644\u062A\u0646\u064A\u0646 \u0645\u0646 \u0623\u0648\u0644 \u062B\u0627\u0646\u064A\u0629.": "You can take only two souls a night. Pick them here and they circle the dragon from the first second.",
+    "\u062A\u0642\u062F\u0631 \u062A\u0627\u062E\u062F \u0631\u0648\u062D\u064A\u0646 \u0628\u0633 \u0641\u064A \u0627\u0644\u0644\u064A\u0644\u0629. \u0627\u062E\u062A\u0627\u0631\u0647\u0645 \u0645\u0646 \u0647\u0646\u0627\u060C \u0648\u0647\u064A\u0644\u0641\u0651\u0648\u0627 \u062D\u0648\u0627\u0644\u064A\u0646 \u0642\u0646\u062F\u064A\u0644\u0643 \u0645\u0646 \u0623\u0648\u0644 \u062B\u0627\u0646\u064A\u0629.": "You can take only two souls a night. Pick them here and they circle your jellyfish from the first second.",
     "\u062F\u0627\u064A\u0645\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647": "Permanent on this device",
     "\u0627\u0644\u0628\u0631\u0643\u0627\u062A \u0627\u0644\u0644\u064A \u062E\u0644\u0635\u062A \u0628\u062A\u062A\u0634\u0627\u0644 \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629\u060C \u0648\u0645\u0634 \u0628\u062A\u0631\u062C\u0639 \u062A\u0627\u0646\u064A.": "Finished blessings leave the list and do not come back.",
     "\u0643\u0644 \u0627\u0644\u0628\u0631\u0643\u0627\u062A \u062E\u0644\u0635\u062A. \u0628\u0642\u0649 \u0645\u0639\u0627\u0643 \u0643\u0644 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u0628\u064A\u062A \u062F\u0647.": "All blessings are done. You own everything in this house.",
@@ -27461,7 +27555,7 @@
     rushLimit = 120;
     gauntletNo = 0;
     skin = "nour";
-    shape = "fennec";
+    shape = DEFAULT_SHAPE;
     abilityIds = [];
     endReason = "death";
     // v6: oil, flames, spirits, omens, gate defense, moving night
@@ -27741,7 +27835,7 @@
       if (flameDef.id === "moon") this.player.dmg *= 0.85;
       if (loadout) {
         this.skin = loadout.skin;
-        this.shape = isShapeId(loadout.shape) ? loadout.shape : "fennec";
+        this.shape = resolveShape(loadout.shape);
         this.abilityIds = loadout.abilities.slice(0, 3);
         const up = loadout.upgrades;
         const p = this.player;
@@ -33088,11 +33182,11 @@
   var TABS = [
     { id: "skills", label: "\u0642\u062F\u0631\u0627\u062A" },
     { id: "skins", label: "\u062C\u0644\u062F\u0627\u062A" },
-    { id: "shapes", label: "\u0623\u0634\u0643\u0627\u0644" },
     { id: "flames", label: "\u0646\u0627\u0631" },
     { id: "spirits", label: "\u0623\u0631\u0648\u0627\u062D" },
     { id: "blessings", label: "\u0628\u0631\u0643\u0627\u062A" }
   ];
+  var TABS_SHOWN = SHAPES_OFFERED.length > 1 ? [...TABS.slice(0, 2), { id: "shapes", label: "\u0623\u0634\u0643\u0627\u0644" }, ...TABS.slice(2)] : TABS;
   function Shop(props) {
     const { coins, skin, shape, onShape, ownedSkins, ownedAbilities, upgrades, flame, ownedFlames, ownedSpirits, selSpirits, tab, onTab, onSkin, onAbility, onBlessing, onFlame, onSpirit, onToggleSpirit, achMet, onClose } = props;
     const skinOwned = (s) => s.id === "nour" || ownedSkins.includes(s.id) || achMet(s.unlock);
@@ -33102,7 +33196,7 @@
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("bdi", { children: coins }),
         tr(tr(" \u0639\u0645\u0644\u0629"))
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "qandeel-tabs", children: TABS.map((t) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "qandeel-tabs", children: TABS_SHOWN.map((t) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
         "button",
         {
           type: "button",
@@ -33139,7 +33233,7 @@
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "qandeel-shop-note", children: tr(tr("\u0627\u0644\u0642\u062F\u0631\u0627\u062A \u0628\u062A\u0638\u0647\u0631 \u0643\u0623\u0632\u0631\u0627\u0631 \u062C\u0646\u0628 \u0627\u0644\u0648\u0645\u064A\u0636. \u0643\u0644 \u062D\u0627\u0631\u0633 \u0628\u062A\u0642\u062A\u0644\u0647 \u0628\u064A\u0631\u062C\u0651\u0639\u0644\u0643 \u0634\u062D\u0646\u0629 \u0645\u0646 \u0627\u0644\u0642\u062F\u0631\u0627\u062A \u0627\u0644\u0644\u064A \u0645\u0639\u0627\u0643.")) })
       ] }),
       tab === "shapes" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "qandeel-shop-list", children: [
-        SHAPES.map((sh) => {
+        SHAPES_OFFERED.map((sh) => {
           const active = shape === sh.id;
           const bg = sh.id === "fennec" ? "radial-gradient(circle at 50% 28%, #fffdf5, #ffcf8f 45%, #8a5a2b)" : sh.id === "jelly" ? "radial-gradient(circle at 50% 38%, #fff8ea, #ffd98a 55%, #c8641f)" : "radial-gradient(circle at 35% 30%, #fff3d0, #f5c46a 60%, #7a4a22)";
           return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: active ? "qandeel-shop-item qandeel-shop-active" : "qandeel-shop-item", children: [
@@ -33155,7 +33249,7 @@
             /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "qandeel-buy", disabled: active, onClick: () => onShape(sh.id), children: active ? tr("\u0645\u062E\u062A\u0627\u0631") : tr("\u0627\u062E\u062A\u0627\u0631\u0647") })
           ] }, sh.id);
         }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "qandeel-shop-note", children: tr(tr("\u0627\u0644\u0634\u0643\u0644 \u0628\u064A\u063A\u064A\u0651\u0631 \u0647\u064A\u0626\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u0644\u0639\u0628 \u0628\u064A\u0647 \u0628\u0633. \u0627\u0644\u062C\u0644\u062F \u0648\u0627\u0644\u0646\u0627\u0631 \u0648\u0627\u0644\u0642\u062F\u0631\u0627\u062A \u0632\u064A \u0645\u0627 \u0647\u0645 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0627\u062A\u0629.")) })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "qandeel-shop-note", children: tr(tr("\u0627\u0644\u0634\u0643\u0644 \u0628\u064A\u063A\u064A\u0651\u0631 \u0647\u064A\u0626\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u0644\u0639\u0628 \u0628\u064A\u0647 \u0628\u0633. \u0627\u0644\u062C\u0644\u062F \u0648\u0627\u0644\u0646\u0627\u0631 \u0648\u0627\u0644\u0642\u062F\u0631\u0627\u062A \u0632\u064A \u0645\u0627 \u0647\u0645.")) })
       ] }),
       tab === "skins" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "qandeel-shop-list", children: [
         SKINS.map((s) => {
@@ -33174,7 +33268,7 @@
             owned ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "qandeel-buy", disabled: active, onClick: () => onSkin(s), children: active ? tr("\u0645\u062E\u062A\u0627\u0631\u0629") : tr("\u0627\u062E\u062A\u0627\u0631\u0647\u0627") }) : s.price !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "qandeel-buy", disabled: coins < s.price, onClick: () => onSkin(s), children: coins < s.price ? trn("\u0646\u0627\u0642\u0635 {n}", { n: s.price - coins }) : trn("\u0627\u0634\u062A\u0631\u0650 {n}", { n: s.price }) }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "qandeel-locked", children: tr(s.how) })
           ] }, s.id);
         }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "qandeel-shop-note", children: tr(tr("\u0627\u0644\u062C\u0644\u062F \u0628\u064A\u063A\u064A\u0651\u0631 \u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0634\u0643\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0644\u0639\u0628 \u0628\u064A\u0647\u060C \u0648\u0628\u064A\u0634\u062A\u063A\u0644 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0627\u062A\u0629: \u0627\u0644\u0641\u0646\u0643\u060C \u0627\u0644\u0642\u0646\u062F\u064A\u0644\u060C \u0648\u0627\u0644\u062A\u0646\u064A\u0646.")) })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "qandeel-shop-note", children: tr(tr("\u0627\u0644\u062C\u0644\u062F \u0628\u064A\u063A\u064A\u0651\u0631 \u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0642\u0646\u062F\u064A\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0644\u0639\u0628 \u0628\u064A\u0647.")) })
       ] }),
       tab === "flames" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "qandeel-shop-list", children: [
         FLAMES.map((f) => {
@@ -33788,7 +33882,7 @@
     const [coins, setCoins] = useStickyState("qandeel.coins.v1", 0);
     const [ownedSkins, setOwnedSkins] = useStickyState("qandeel.skins.v1", [], unionList);
     const [skin, setSkin] = useStickyState("qandeel.skin.v1", "nour");
-    const [shape, setShape] = useStickyState("qandeel.shape.v1", "fennec");
+    const [shape, setShape] = useStickyState("qandeel.shape.v1", DEFAULT_SHAPE);
     const [ownedAbilities, setOwnedAbilities] = useStickyState("qandeel.abilities.v1", [], unionList);
     const [upgrades, setUpgrades] = useStickyState("qandeel.upgrades.v1", {}, unionRank);
     const [flame, setFlame] = useStickyState("qandeel.flame.v1", "nour");
@@ -33848,7 +33942,7 @@
       a: ownedAbilities ?? [],
       u: upgrades ?? {},
       k: skin ?? "nour",
-      h: isShapeId(shape) ? shape : "fennec",
+      h: resolveShape(shape),
       l: flame ?? "nour",
       g: bossKills ?? 0,
       r: bestRush ?? 0,
@@ -33894,7 +33988,7 @@
         if (list(json.p).length) setOwnedSpirits(list(json.p));
         if (list(json.a).length) setOwnedAbilities(list(json.a));
         if (json.u && typeof json.u === "object") setUpgrades(json.u);
-        if (isShapeId(json.h)) setShape(json.h);
+        if (typeof json.h === "string") setShape(resolveShape(json.h));
         setSaveMsg(tr("\u0627\u062A\u0633\u062A\u0631\u062C\u0639. \u0643\u0644 \u062D\u0627\u062C\u0629 \u0631\u062C\u0639\u062A."));
       } catch {
         setSaveMsg(tr("\u0627\u0644\u0643\u0648\u062F \u0628\u0627\u064A\u0638 \u0623\u0648 \u0646\u0627\u0642\u0635. \u062C\u0631\u0651\u0628 \u062A\u0646\u0633\u062E\u0647 \u0643\u0644\u0647 \u062A\u0627\u0646\u064A."));
@@ -33917,7 +34011,7 @@
     };
     const loadout = () => ({
       skin: skin ?? "nour",
-      shape: isShapeId(shape) ? shape : "fennec",
+      shape: resolveShape(shape),
       abilities: ABILITY_DEFS.filter((a) => a.price === 0 || (ownedAbilities ?? []).includes(a.id)).map((a) => a.id),
       upgrades: {
         hearts: upgrades?.hearts ?? 0,
@@ -34064,7 +34158,7 @@
       setUpgrades({ ...upgrades ?? {}, [id]: lvl + 1 });
     };
     const skinName = SKIN_BY_ID[skin ?? "nour"]?.name ?? tr("\u0642\u0646\u062F\u064A\u0644 \u0627\u0644\u0646\u0648\u0631");
-    const shapeName = SHAPE_BY_ID[isShapeId(shape) ? shape : "fennec"]?.name ?? tr("\u0641\u0646\u0643 \u0627\u0644\u0644\u064A\u0644");
+    const shapeName = SHAPE_BY_ID[resolveShape(shape)]?.name ?? tr("\u0642\u0646\u062F\u064A\u0644 \u0627\u0644\u0628\u062D\u0631");
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "qandeel", children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "qandeel-bar", children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "qandeel-tag", children: [
@@ -34092,7 +34186,7 @@
           )) }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-kicker", children: tr("\u062D\u0643\u0627\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u0633\u0637\u0648\u062D") }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { className: "qandeel-title", children: tr("\u0642\u0646\u062F\u064A\u0644") }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-lead", children: tr("\u0642\u0646\u062F\u064A\u0644 \u0635\u063A\u064A\u0631 \u0645\u0646 \u0646\u0648\u0631 \u0628\u064A\u062D\u0644\u0645 \u0641\u064A \u0645\u0639\u0628\u062F \u0642\u062F\u064A\u0645. \u0627\u062E\u062A\u0627\u0631 \u0634\u0643\u0644\u0643 \u0645\u0646 \u0628\u064A\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u062A\u060C \u0648\u0627\u0633\u062D\u0628 \u0635\u0628\u0627\u0639\u0643 \u064A\u0637\u064A\u0631\u060C \u0648\u0627\u0644\u0641\u0627\u0646\u0648\u0633 \u0628\u064A\u0636\u0631\u0628 \u0644\u0648\u062D\u062F\u0647.") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-lead", children: tr("\u0642\u0646\u062F\u064A\u0644 \u0635\u063A\u064A\u0631 \u0645\u0646 \u0646\u0648\u0631 \u0628\u064A\u062D\u0644\u0645 \u0641\u064A \u0645\u0639\u0628\u062F \u0642\u062F\u064A\u0645. \u0627\u0633\u062D\u0628 \u0635\u0628\u0627\u0639\u0643 \u064A\u0637\u064A\u0631\u060C \u0648\u0627\u0644\u0641\u0627\u0646\u0648\u0633 \u0628\u064A\u0636\u0631\u0628 \u0644\u0648\u062D\u062F\u0647.") }),
           !storageWorks && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-giftline", children: tr("\u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u0634 \u0628\u064A\u062A\u062D\u0641\u0638 \u0644\u0648\u062D\u062F\u0647 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647. \u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644\u0643 \u0645\u0646 \u0641\u0648\u0642\u060C \u0623\u0648 \u0627\u0646\u0633\u062E \u0643\u0648\u062F\u0643 \u0628\u0639\u062F \u0643\u0644 \u0644\u064A\u0644\u0629.") }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "qandeel-modes", children: [
             MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", className: "qandeel-mode", onClick: () => start(m.id), children: [
@@ -34142,10 +34236,12 @@
             " \u0645\u0633\u062A\u0646\u064A\u0627\u0643: \u0662\u0665 \u0639\u0645\u0644\u0629 \u0628\u0639\u062F \u0623\u0648\u0644 \u0644\u064A\u0644\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629"
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("p", { className: "qandeel-foot", children: [
-            tr("\u0627\u0644\u0634\u0643\u0644"),
-            ": ",
-            tr(shapeName),
-            " \xB7 ",
+            SHAPES_OFFERED.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+              tr("\u0627\u0644\u0634\u0643\u0644"),
+              ": ",
+              tr(shapeName),
+              " \xB7 "
+            ] }),
             tr("\u0627\u0644\u062C\u0644\u062F"),
             ": ",
             tr(skinName),
@@ -34338,7 +34434,7 @@
           {
             coins: coinsNow,
             skin: skin ?? "nour",
-            shape: isShapeId(shape) ? shape : "fennec",
+            shape: resolveShape(shape),
             onShape: (id) => setShape(id),
             ownedSkins: ownedSkins ?? [],
             ownedAbilities: ownedAbilities ?? [],
