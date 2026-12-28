@@ -6,11 +6,13 @@ body,
   min-height: 100%;
 }
 body {
-  background: var(--ds-page);
+  background: #070a18;
+  color: #ffe6ab;
 }
 .qandeel {
   margin: 2px 0 0;
   --ds-ink-2: rgba(255, 244, 226, 0.8);
+  --ds-hairline: rgba(255, 214, 138, 0.35);
 }
 .qandeel-bar {
   display: flex;
