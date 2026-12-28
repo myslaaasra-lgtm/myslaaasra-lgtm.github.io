@@ -26306,62 +26306,33 @@
   }
   function jellyThread(ctx, p, t) {
     const r = p.r;
-    const sway = Math.sin(p.time * 2.1 + t.ph) * r * 0.34 + p.driftX * r * 0.6;
-    const drag = p.driftY * r * 0.34;
+    const sway = Math.sin(p.time * 2.1 + t.ph) * r * 0.3 + p.driftX * r * 0.55;
+    const drag = p.driftY * r * 0.32;
     const x0 = t.x * r;
-    const y0 = p.bob + r * 0.3;
-    const x1 = x0 + sway * 0.45;
+    const y0 = p.bob + r * 0.34;
+    const x1 = x0 + sway * 0.5;
     const y1 = y0 + r * t.len * 0.4;
-    const x2 = x0 - sway * 0.5;
+    const x2 = x0 - sway * 0.55;
     const y2 = y0 + r * t.len * 0.75;
     const x3 = x0 + sway * 0.85;
     const y3 = y0 + r * t.len + drag;
     ctx.save();
     ctx.lineCap = "round";
-    ctx.strokeStyle = t.lit ? rgba(p.raw.lantern, 0.2) : rgba(p.raw.glow, 0.15);
-    ctx.lineWidth = r * t.w * 2.6;
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.bezierCurveTo(x1, y1, x2, y2, x3, y3);
-    ctx.stroke();
-    ctx.strokeStyle = t.lit ? rgba(p.raw.lantern, 0.95) : rgba(p.raw.glow, 0.82);
-    ctx.lineWidth = r * t.w;
+    ctx.strokeStyle = t.lit ? rgba(p.raw.lantern, 0.95) : rgba(p.raw.glow, 0.72);
+    ctx.lineWidth = r * t.w * 0.85;
     ctx.beginPath();
     ctx.moveTo(x0, y0);
     ctx.bezierCurveTo(x1, y1, x2, y2, x3, y3);
     ctx.stroke();
     if (t.lit) {
       const tw = 0.5 + 0.5 * Math.sin(p.time * 5 + t.ph);
-      glow2(ctx, x3, y3, r * 0.72, p.raw.lantern, 0.5 * tw);
-      ctx.fillStyle = `rgba(255,253,245,${0.6 + 0.4 * tw})`;
+      glow2(ctx, x3, y3, r * 0.6, p.raw.lantern, 0.45 * tw);
+      ctx.fillStyle = `rgba(255,253,245,${0.5 + 0.45 * tw})`;
       ctx.beginPath();
-      ctx.arc(x3, y3, r * (0.1 + 0.035 * tw), 0, TAU4);
+      ctx.arc(x3, y3, r * (0.09 + 0.03 * tw), 0, TAU4);
       ctx.fill();
     }
     ctx.restore();
-  }
-  function jellyArms(ctx, p) {
-    const r = p.r;
-    for (const a of p.arms) {
-      const sway = Math.sin(p.time * 1.7 + a.ph) * r * 0.24 + p.driftX * r * 0.38;
-      const x0 = a.x * r;
-      const y0 = p.bob + r * 0.24;
-      const y1 = y0 + r * a.len * 0.55;
-      const y2 = y0 + r * a.len;
-      const ex = x0 - sway * 0.45 + a.sway * r * 0.2;
-      ctx.save();
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.bezierCurveTo(x0 + sway * 0.85, y1, x0 - sway * 1.15 + a.sway * r * 0.1, y2 - r * 0.08, ex, y2);
-      ctx.strokeStyle = rgba(p.raw.glow, 0.32);
-      ctx.lineWidth = r * 0.3;
-      ctx.stroke();
-      ctx.strokeStyle = rgba(p.raw.lantern, 0.5);
-      ctx.lineWidth = r * 0.1;
-      ctx.stroke();
-      ctx.restore();
-    }
   }
   function jellyBell(ctx, p) {
     const r = p.r;
@@ -26370,111 +26341,63 @@
     ctx.scale(p.bellX, p.bellY);
     const bell = () => {
       ctx.beginPath();
-      ctx.moveTo(-r * 1.16, 0);
-      ctx.bezierCurveTo(-r * 1.22, -r * 1.16, r * 1.22, -r * 1.16, r * 1.16, 0);
-      ctx.quadraticCurveTo(0, r * 0.36, -r * 1.16, 0);
+      ctx.moveTo(-r * 1.1, 0);
+      ctx.bezierCurveTo(-r * 1.16, -r * 1.06, r * 1.16, -r * 1.06, r * 1.1, 0);
+      ctx.quadraticCurveTo(0, r * 0.34, -r * 1.1, 0);
       ctx.closePath();
     };
     bell();
-    ctx.strokeStyle = "rgba(8,5,16,0.62)";
-    ctx.lineWidth = r * 0.24;
+    ctx.strokeStyle = "rgba(10,6,18,0.5)";
+    ctx.lineWidth = r * 0.2;
     ctx.stroke();
-    const bg = ctx.createLinearGradient(0, -r * 0.95, 0, r * 0.2);
-    bg.addColorStop(0, rgba(p.sk.body1, 0.92));
-    bg.addColorStop(0.5, rgba(p.raw.glow, 0.92));
-    bg.addColorStop(1, rgba(p.raw.lantern, 0.99));
+    const bg = ctx.createLinearGradient(0, -r * 0.85, 0, r * 0.15);
+    bg.addColorStop(0, rgba(p.sk.body1, 0.9));
+    bg.addColorStop(0.55, rgba(p.raw.glow, 0.9));
+    bg.addColorStop(1, rgba(p.raw.lantern, 0.98));
     bell();
     ctx.fillStyle = bg;
     ctx.fill();
-    glow2(ctx, 0, -r * 0.24, r * 0.82, p.raw.lantern, 0.5);
-    const core = ctx.createRadialGradient(0, -r * 0.34, 0, 0, -r * 0.34, r * 0.56);
-    core.addColorStop(0, "rgba(255,253,245,0.92)");
-    core.addColorStop(0.55, rgba(p.raw.lantern, 0.45));
-    core.addColorStop(1, rgba(p.raw.lantern, 0));
-    ctx.fillStyle = core;
-    ctx.beginPath();
-    ctx.ellipse(0, -r * 0.34, r * 0.54, r * 0.42, 0, 0, TAU4);
-    ctx.fill();
-    ctx.strokeStyle = rgba(p.raw.wing1, 0.3);
-    ctx.lineWidth = r * 0.05;
-    for (const k of [-0.66, -0.34, 0, 0.34, 0.66]) {
+    glow2(ctx, 0, r * 0.02, r * 0.95, p.raw.lantern, 0.8);
+    ctx.strokeStyle = rgba(p.raw.wing1, 0.35);
+    ctx.lineWidth = r * 0.055;
+    for (const k of [-0.62, -0.32, 0, 0.32, 0.62]) {
       ctx.beginPath();
-      ctx.moveTo(k * r * 0.1, -r * 0.72);
-      ctx.quadraticCurveTo(k * r * 1.12, -r * 0.24, k * r * 1.06, 0);
+      ctx.moveTo(k * r * 0.1, -r * 0.66);
+      ctx.quadraticCurveTo(k * r * 1.02, -r * 0.22, k * r * 0.94, 0);
       ctx.stroke();
     }
     bell();
     ctx.strokeStyle = rgba(p.raw.wing1, 0.95);
-    ctx.lineWidth = r * 0.1;
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(255,253,245,0.5)";
     ctx.lineWidth = r * 0.09;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.arc(0, -r * 0.1, r * 0.84, Math.PI * 1.1, Math.PI * 1.4);
     ctx.stroke();
     ctx.restore();
   }
-  function jellyFrill(ctx, p) {
+  function jellySkirt(ctx, p) {
     const r = p.r;
     ctx.save();
     ctx.translate(0, p.bob);
     ctx.scale(p.bellX, p.bellY);
-    ctx.lineCap = "round";
-    const n = 8;
-    for (let i = 0; i < n; i++) {
-      const x = -r * 1.02 + i / (n - 1) * r * 2.04;
-      const wave = Math.sin(p.time * 2.6 + i * 0.9) * r * 0.05;
-      const depth = (i % 2 ? 0.32 : 0.2) * r + wave;
-      ctx.beginPath();
-      ctx.moveTo(x - r * 0.13, r * 0.06);
-      ctx.quadraticCurveTo(x, depth, x + r * 0.13, r * 0.06);
-      ctx.strokeStyle = rgba(p.raw.wing1, i % 2 ? 0.78 : 0.5);
-      ctx.lineWidth = r * 0.06;
-      ctx.stroke();
+    ctx.strokeStyle = rgba(p.raw.wing1, 0.8);
+    ctx.lineWidth = r * 0.07;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const x = -r * 0.97 + i / 6 * r * 1.94;
+      const y = i % 2 ? r * 0.28 : r * 0.1;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     }
+    ctx.stroke();
     ctx.restore();
   }
   function jellyFace(ctx, p) {
     const r = p.r;
     const blink = Math.sin(p.time * 0.9) > 0.97 ? 0.25 : 1;
     ctx.save();
-    ctx.translate(0, p.bob - r * 0.04);
+    ctx.translate(0, p.bob + r * 0.02);
     ctx.scale(p.bellX, p.bellY);
-    beastEye(ctx, -r * 0.29, 0, r * 0.18, p.lookX, p.lookY, blink);
-    beastEye(ctx, r * 0.29, 0, r * 0.18, p.lookX, p.lookY, blink);
-    ctx.restore();
-  }
-  function jellyMotes(ctx, p) {
-    const r = p.r;
-    for (let i = 0; i < 5; i++) {
-      const life = (p.time * 0.32 + i * 0.21) % 1;
-      const x = Math.sin(i * 1.7 + p.time * 0.9) * r * 1.5 - p.driftX * r * life * 1.8;
-      const y = p.bob + r * 0.4 + life * r * 2 - p.driftY * r * 0.7;
-      glow2(ctx, x, y, r * 0.3, p.raw.lantern, Math.sin(life * Math.PI) * 0.35);
-    }
-  }
-  function jellyCrown(ctx, p) {
-    if (p.evo < 1.14) return;
-    const r = p.r;
-    const lift = r * (1.2 + 0.06 * Math.sin(p.time * 2));
-    ctx.save();
-    ctx.strokeStyle = rgba(p.raw.lantern, 0.4);
-    ctx.lineWidth = r * 0.05;
-    ctx.beginPath();
-    ctx.arc(0, p.bob, lift, Math.PI * 1.18, Math.PI * 1.82);
-    ctx.stroke();
-    for (let i = 0; i < 7; i++) {
-      const a = Math.PI * 1.18 + i / 6 * Math.PI * 0.64;
-      const x = Math.cos(a) * lift;
-      const y = p.bob + Math.sin(a) * lift;
-      const tw = 0.5 + 0.5 * Math.sin(p.time * 3 + i);
-      glow2(ctx, x, y, r * 0.34, p.raw.lantern, 0.35 + 0.25 * tw);
-      ctx.fillStyle = `rgba(255,253,245,${0.6 + 0.35 * tw})`;
-      ctx.beginPath();
-      ctx.arc(x, y, r * 0.055, 0, TAU4);
-      ctx.fill();
-    }
+    beastEye(ctx, -r * 0.28, 0, r * 0.17, p.lookX, p.lookY, blink);
+    beastEye(ctx, r * 0.28, 0, r * 0.17, p.lookX, p.lookY, blink);
     ctx.restore();
   }
   function drawJelly(ctx, f) {
@@ -26485,14 +26408,11 @@
       ctx.translate(Math.sin(p.time * 90) * 1.2, 0);
       ctx.scale(1.05, 0.97);
     }
-    glow2(ctx, 0, p.bob - r * 0.15, r * 3.1, p.raw.lantern, 0.16 + 0.06 * (1 - Math.abs(p.pulse)));
-    jellyMotes(ctx, p);
+    glow2(ctx, 0, p.bob, r * 2.6, p.raw.lantern, 0.18);
     for (const t of p.threads) jellyThread(ctx, p, t);
-    jellyArms(ctx, p);
     jellyBell(ctx, p);
-    jellyFrill(ctx, p);
+    jellySkirt(ctx, p);
     jellyFace(ctx, p);
-    jellyCrown(ctx, p);
     if (p.dash) {
       ctx.strokeStyle = rgba(p.raw.lantern, 0.45);
       ctx.lineWidth = r * 0.12;
