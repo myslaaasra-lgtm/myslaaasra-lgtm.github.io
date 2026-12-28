@@ -25921,12 +25921,17 @@
     ctx.arc(x, y, rad, 0, TAU4);
     ctx.fill();
   }
-  function beastEye(ctx, x, y, rr, lookX, lookY, lid = 1) {
+  function beastEye(ctx, x, y, rr, lookX, lookY, lid = 1, rim2 = 0) {
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(x, y, rr, rr * 0.94 * lid, 0, 0, TAU4);
     ctx.fillStyle = "rgba(255,251,236,0.97)";
     ctx.fill();
+    if (rim2 > 0) {
+      ctx.strokeStyle = "rgba(12,7,18,0.55)";
+      ctx.lineWidth = rr * rim2;
+      ctx.stroke();
+    }
     ctx.clip();
     ctx.fillStyle = "rgba(18,10,22,0.94)";
     ctx.beginPath();
@@ -25990,16 +25995,16 @@
     ctx.stroke();
     ctx.fillStyle = p.sk.body2;
     ctx.fill();
-    ctx.translate(-r * 1.36, -r * 0.42);
+    ctx.translate(-r * 1.28, -r * 0.38);
     ctx.rotate(p.tailTip);
-    glow2(ctx, -r * 0.08, 0, r * 0.55, p.raw.lantern, 0.3 * p.pulse);
-    ctx.fillStyle = p.raw.lantern;
+    ctx.fillStyle = "rgba(16,10,24,0.95)";
     ctx.beginPath();
-    ctx.ellipse(-r * 0.08, 0, r * 0.21, r * 0.26, 0.25, 0, TAU4);
+    ctx.ellipse(-r * 0.02, 0, r * 0.36, r * 0.27, 0.35, 0, TAU4);
     ctx.fill();
-    ctx.fillStyle = "rgba(255,253,245,0.8)";
+    glow2(ctx, -r * 0.06, 0, r * 0.45, p.raw.lantern, 0.16 * p.pulse);
+    ctx.fillStyle = "rgba(255,243,216,0.96)";
     ctx.beginPath();
-    ctx.ellipse(-r * 0.14, -r * 0.06, r * 0.11, r * 0.13, 0.2, 0, TAU4);
+    ctx.ellipse(-r * 0.07, -r * 0.01, r * 0.2, r * 0.17, 0.35, 0, TAU4);
     ctx.fill();
     ctx.restore();
   }
@@ -26025,15 +26030,32 @@
     ctx.moveTo(hipX, hipY);
     ctx.lineTo(kneeX, kneeY);
     ctx.stroke();
-    ctx.strokeStyle = p.sk.body1;
+    ctx.strokeStyle = FUR_DARK;
+    ctx.lineWidth = r * thick * 0.78 + r * 0.2;
     ctx.beginPath();
     ctx.moveTo(kneeX, kneeY);
     ctx.lineTo(footX, footY);
     ctx.stroke();
+    ctx.strokeStyle = p.sk.body1;
+    ctx.lineWidth = r * thick * 0.78;
+    ctx.beginPath();
+    ctx.moveTo(kneeX, kneeY);
+    ctx.lineTo(footX, footY);
+    ctx.stroke();
+    ctx.fillStyle = FUR_DARK;
+    ctx.beginPath();
+    ctx.ellipse(footX + r * 0.02, footY + r * 0.05, r * 0.21, r * 0.13, leg.hip * 0.5, 0, TAU4);
+    ctx.fill();
     ctx.fillStyle = p.raw.ear;
     ctx.beginPath();
-    ctx.ellipse(footX, footY + r * 0.04, r * 0.17, r * 0.1, leg.hip * 0.5, 0, TAU4);
+    ctx.ellipse(footX + r * 0.02, footY + r * 0.04, r * 0.17, r * 0.1, leg.hip * 0.5, 0, TAU4);
     ctx.fill();
+    ctx.fillStyle = "rgba(24,14,22,0.5)";
+    for (let k = -1; k <= 1; k++) {
+      ctx.beginPath();
+      ctx.ellipse(footX + r * (0.02 + k * 0.07), footY + r * (0.09 + Math.abs(k) * 0.01), r * 0.035, r * 0.028, 0, 0, TAU4);
+      ctx.fill();
+    }
     ctx.restore();
   }
   function fennecBody(ctx, p) {
@@ -26043,7 +26065,7 @@
     ctx.rotate(p.lean);
     const breathe = 1 + Math.sin(p.time * 2.2) * 0.025;
     ctx.beginPath();
-    ctx.ellipse(-r * 0.14, 0, r * 0.72 * breathe, r * 0.44, -0.08, 0, TAU4);
+    ctx.ellipse(-r * 0.14, 0, r * 0.66 * breathe, r * 0.47, -0.08, 0, TAU4);
     ctx.strokeStyle = FUR_DARK;
     ctx.lineWidth = r * 0.24;
     ctx.stroke();
@@ -26081,56 +26103,66 @@
   }
   function fennecEar(ctx, p, side) {
     const r = p.r;
-    const bx = side * r * 0.26;
-    const by = -r * 0.2;
+    const bx = side * r * 0.3;
+    const by = -r * 0.18;
     ctx.save();
     ctx.translate(bx, by);
-    ctx.rotate(p.ears[side < 0 ? 0 : 1] * (side < 0 ? -1 : 1));
-    const w = r * 0.29;
-    const h = r * 1.6;
-    const earPath = () => {
+    ctx.rotate(p.ears[side < 0 ? 0 : 1] * (side < 0 ? -1 : 1) + side * 0.16);
+    const w = r * 0.56;
+    const h = r * 2.05;
+    const earPath = (k = 1) => {
       ctx.beginPath();
-      ctx.moveTo(-w, 0);
-      ctx.quadraticCurveTo(-w * 0.5, -h * 0.7, side * r * 0.14, -h);
-      ctx.quadraticCurveTo(w * 0.85, -h * 0.66, w, 0);
+      ctx.moveTo(-w * k, 0);
+      ctx.quadraticCurveTo(-w * k * 0.92, -h * k * 0.62, side * r * 0.1 * k, -h * k);
+      ctx.quadraticCurveTo(w * k * 0.98, -h * k * 0.6, w * k, 0);
       ctx.closePath();
     };
     earPath();
-    ctx.fillStyle = "rgba(14,8,20,0.8)";
+    ctx.fillStyle = "rgba(14,8,20,0.9)";
     ctx.fill();
+    ctx.strokeStyle = FUR_DARK;
+    ctx.lineWidth = r * 0.22;
+    ctx.stroke();
     ctx.save();
-    earPath();
+    earPath(0.66);
+    ctx.translate(0, -h * 0.04);
     ctx.clip();
     const eg = ctx.createLinearGradient(0, 0, 0, -h);
-    eg.addColorStop(0, rgba(p.raw.glow, 0.5 * p.pulse));
-    eg.addColorStop(0.5, rgba(p.raw.lantern, 0.9 * p.pulse));
-    eg.addColorStop(1, rgba("#fffdf5", 0.99 * p.pulse));
+    eg.addColorStop(0, rgba(p.raw.glow, 0.55 * p.pulse));
+    eg.addColorStop(0.45, rgba(p.raw.lantern, 0.92 * p.pulse));
+    eg.addColorStop(1, rgba("#fffdf5", 0.98 * p.pulse));
     ctx.fillStyle = eg;
     ctx.fillRect(-w * 2, -h - 2, w * 4, h + 4);
-    ctx.strokeStyle = rgba(p.raw.wing1, 0.65);
-    ctx.lineWidth = r * 0.05;
-    for (const k of [-0.12, 0.04, 0.2]) {
+    ctx.strokeStyle = rgba(p.raw.wing1, 0.5);
+    ctx.lineWidth = r * 0.04;
+    for (const k of [-0.16, 0, 0.16]) {
       ctx.beginPath();
-      ctx.moveTo(-w + k * r, 0);
-      ctx.lineTo(side * r * 0.14 + k * r * 0.6, -h);
+      ctx.moveTo(k * r, 0);
+      ctx.lineTo(k * r * 0.5 + side * r * 0.06, -h);
       ctx.stroke();
     }
     ctx.restore();
     earPath();
-    ctx.strokeStyle = rgba(p.raw.wing1, 0.95);
-    ctx.lineWidth = r * 0.09;
+    ctx.strokeStyle = rgba(p.raw.wing1, 0.9);
+    ctx.lineWidth = r * 0.08;
     ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(side * -w * 0.1, -r * 0.06);
+    ctx.quadraticCurveTo(side * w * 0.2, -h * 0.52, side * r * 0.06, -h * 0.8);
+    ctx.strokeStyle = "rgba(255,253,245,0.5)";
+    ctx.lineWidth = r * 0.05;
     ctx.stroke();
     ctx.restore();
   }
   function fennecHead(ctx, p) {
     const r = p.r;
     ctx.save();
-    ctx.translate(r * 0.58, -r * 0.3 + p.bob);
+    ctx.translate(r * 0.6, -r * 0.26 + p.bob);
     ctx.rotate(p.head);
-    ctx.scale(1.1, 1.1);
+    ctx.scale(1, 1);
     ctx.beginPath();
-    ctx.ellipse(0, 0, r * 0.48, r * 0.43, 0, 0, TAU4);
+    ctx.ellipse(0, 0, r * 0.42, r * 0.38, 0, 0, TAU4);
     ctx.strokeStyle = FUR_DARK;
     ctx.lineWidth = r * 0.3;
     ctx.stroke();
@@ -26141,9 +26173,10 @@
     ctx.ellipse(-r * 0.02, r * 0.12, r * 0.33, r * 0.23, 0, 0, TAU4);
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(r * 0.12, -r * 0.16);
-    ctx.quadraticCurveTo(r * 0.76, r * 0, r * 0.66, r * 0.2);
-    ctx.quadraticCurveTo(r * 0.34, r * 0.3, r * 0.02, r * 0.2);
+    ctx.moveTo(r * 0.06, -r * 0.2);
+    ctx.quadraticCurveTo(r * 0.5, -r * 0.02, r * 0.66, r * 0.12);
+    ctx.quadraticCurveTo(r * 0.62, r * 0.3, r * 0.28, r * 0.32);
+    ctx.quadraticCurveTo(-r * 0.02, r * 0.3, -r * 0.02, r * 0.16);
     ctx.closePath();
     ctx.strokeStyle = FUR_DARK;
     ctx.lineWidth = r * 0.26;
@@ -26152,12 +26185,29 @@
     ctx.fill();
     ctx.fillStyle = "rgba(255,246,228,0.34)";
     ctx.fill();
+    ctx.fillStyle = "rgba(255,248,232,0.42)";
+    ctx.beginPath();
+    ctx.ellipse(r * 0.02, r * 0.26, r * 0.16, r * 0.11, 0.1, 0, TAU4);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(r * 0.24, r * 0.28, r * 0.12, r * 0.085, 0.2, 0, TAU4);
+    ctx.fill();
     ctx.fillStyle = "rgba(16,8,18,0.92)";
     ctx.beginPath();
-    ctx.ellipse(r * 0.64, r * 0.12, r * 0.1, r * 0.085, 0, 0, TAU4);
+    ctx.ellipse(r * 0.6, r * 0.11, r * 0.1, r * 0.085, 0, 0, TAU4);
     ctx.fill();
-    beastEye(ctx, r * 0.12 + p.lookX * r * 0.06, -r * 0.06, r * 0.175, p.lookX, p.lookY);
-    beastEye(ctx, r * 0.42 + p.lookX * r * 0.06, r * 0, r * 0.155, p.lookX, p.lookY);
+    ctx.strokeStyle = "rgba(18,10,18,0.6)";
+    ctx.lineWidth = r * 0.045;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.58, r * 0.2);
+    ctx.quadraticCurveTo(r * 0.5, r * 0.26, r * 0.42, r * 0.24);
+    ctx.stroke();
+    beastEye(ctx, r * 0.08 + p.lookX * r * 0.06, -r * 0.07, r * 0.2, p.lookX, p.lookY, 0.5, 0.3);
+    beastEye(ctx, r * 0.36 + p.lookX * r * 0.06, -r * 0.02, r * 0.175, p.lookX, p.lookY, 0.5, 0.3);
+    ctx.fillStyle = "rgba(255,246,228,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(r * 0.06, -r * 0.3, r * 0.2, r * 0.12, -0.2, 0, TAU4);
+    ctx.fill();
     ctx.strokeStyle = rgba(p.raw.lantern, 0.5 + 0.2 * p.pulse);
     ctx.lineWidth = r * 0.07;
     ctx.beginPath();
@@ -26168,8 +26218,8 @@
     ctx.lineWidth = r * 0.04;
     for (const k of [-0.05, 0.1]) {
       ctx.beginPath();
-      ctx.moveTo(r * 0.66, (0.13 + k) * r);
-      ctx.lineTo(r * 1.1, (0.08 + k * 1.9) * r);
+      ctx.moveTo(r * 0.6, (0.12 + k) * r);
+      ctx.lineTo(r * 0.92, (0.08 + k * 1.6) * r);
       ctx.stroke();
     }
     ctx.restore();
@@ -26194,12 +26244,12 @@
       ctx.stroke();
     }
     fennecTail(ctx, p);
-    fennecLeg(ctx, p, 0, -r * 0.5, r * 0.16 + p.bob, r * 0.92, 0.22);
-    fennecLeg(ctx, p, 1, -r * 0.16, r * 0.2 + p.bob, r * 0.98, 0.24);
+    fennecLeg(ctx, p, 0, -r * 0.5, r * 0.16 + p.bob, r * 0.92, 0.26);
+    fennecLeg(ctx, p, 1, -r * 0.16, r * 0.2 + p.bob, r * 0.98, 0.29);
     fennecBody(ctx, p);
     fennecChest(ctx, p);
-    fennecLeg(ctx, p, 2, r * 0.3, r * 0.2 + p.bob, r * 0.96, 0.24);
-    fennecLeg(ctx, p, 3, r * 0.56, r * 0.16 + p.bob, r * 0.9, 0.22);
+    fennecLeg(ctx, p, 2, r * 0.3, r * 0.2 + p.bob, r * 0.96, 0.29);
+    fennecLeg(ctx, p, 3, r * 0.56, r * 0.16 + p.bob, r * 0.9, 0.26);
     fennecEar(ctx, p, -1);
     fennecEar(ctx, p, 1);
     fennecHead(ctx, p);
@@ -26455,6 +26505,316 @@
   function drawAltShape(ctx, shape, f) {
     if (shape === "fennec") drawFennec(ctx, f);
     else if (shape === "jelly") drawJelly(ctx, f);
+    else if (shape === "dragon") drawDragon(ctx, f);
+  }
+  function drawDragon(ctx, f) {
+    const r = f.r;
+    const t = f.time;
+    const speed = Math.min(1, f.speed);
+    const sk = f.sk;
+    const raw = f.raw;
+    const breathe = 1 + Math.sin(t * 2.1) * 0.03;
+    const flap = Math.sin(t * 5.4) * (0.3 + 0.55 * speed);
+    const dark = "rgba(14,10,26,0.85)";
+    const outline = "rgba(9,6,18,0.7)";
+    ctx.save();
+    if (f.hurt) {
+      ctx.translate(Math.sin(t * 90) * 1.2, 0);
+      ctx.scale(1.05, 0.96);
+    }
+    ctx.scale(f.face >= 0 ? 1 : -1, 1);
+    ctx.rotate(clamp3(f.moveX * 0.12, -0.14, 0.14));
+    ctx.translate(0, f.bob * 0.55);
+    ctx.save();
+    ctx.rotate(Math.sin(t * 1.6) * 0.05 + f.moveY * 0.06);
+    const tail = (w) => {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.6, r * -0.18);
+      ctx.quadraticCurveTo(-r * 1.35, r * 0.1, -r * 1.95, r * -0.28);
+      ctx.quadraticCurveTo(-r * 1.5, r * 0.4, -r * 0.6, r * 0.22);
+      ctx.closePath();
+      ctx.lineWidth = w;
+    };
+    tail(r * 0.44);
+    ctx.strokeStyle = outline;
+    ctx.stroke();
+    ctx.fillStyle = sk.body2;
+    ctx.fill();
+    ctx.fillStyle = raw.wing1;
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.74, r * -0.3);
+    ctx.lineTo(-r * 2.4, r * -0.66);
+    ctx.lineTo(-r * 2.12, r * -0.04);
+    ctx.lineTo(-r * 2.44, r * 0.42);
+    ctx.lineTo(-r * 1.7, r * 0.12);
+    ctx.closePath();
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = r * 0.16;
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+    dragonWing(ctx, r, raw, sk, flap * 0.7 + 0.5, -0.3, 0.92, 0.34);
+    for (const leg of [
+      { x: -0.34, y: 0.42, back: true },
+      { x: 0.44, y: 0.44, back: false }
+    ]) {
+      ctx.save();
+      ctx.translate(r * leg.x, r * leg.y);
+      ctx.rotate(leg.back ? 0.22 : -0.12);
+      ctx.strokeStyle = sk.body2;
+      ctx.lineCap = "round";
+      ctx.lineWidth = r * 0.24;
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.1);
+      ctx.lineTo(-r * 0.04, r * 0.26);
+      ctx.lineTo(r * 0.12, r * 0.44);
+      ctx.stroke();
+      ctx.strokeStyle = raw.wing1;
+      ctx.lineWidth = r * 0.1;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.12, r * 0.44);
+      ctx.lineTo(r * 0.26, r * 0.5);
+      ctx.moveTo(r * 0.12, r * 0.44);
+      ctx.lineTo(r * 0.02, r * 0.54);
+      ctx.stroke();
+      ctx.restore();
+    }
+    const torso = () => {
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.08, r * 0.88, r * 0.56 * breathe, -0.06, 0, TAU4);
+    };
+    torso();
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = r * 0.3;
+    ctx.stroke();
+    const bg = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.55);
+    bg.addColorStop(0, rgba(raw.body2, 0.4));
+    bg.addColorStop(0.6, "rgba(16,10,30,0.9)");
+    bg.addColorStop(1, dark);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    torso();
+    ctx.strokeStyle = rgba(raw.lantern, 0.55);
+    ctx.lineWidth = r * 0.09;
+    ctx.stroke();
+    glow2(ctx, r * 0.34, r * 0.06, r * 0.5, raw.lantern, 0.24);
+    ctx.fillStyle = rgba(raw.body2, 0.7);
+    ctx.beginPath();
+    ctx.ellipse(r * 0.34, r * 0.08, r * 0.24, r * 0.2, -0.15, 0, TAU4);
+    ctx.fill();
+    ctx.strokeStyle = rgba(raw.wing2, 0.5);
+    ctx.lineWidth = r * 0.05;
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      ctx.arc(r * 0.1, r * (0.06 + k * 0.16), r * (0.44 - k * 0.06), 0.35, 2.5);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = rgba(raw.lantern, 0.55);
+    ctx.lineWidth = r * 0.07;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.62, -r * 0.34);
+    ctx.quadraticCurveTo(-r * 0.1, -r * 0.56, r * 0.5, -r * 0.3);
+    ctx.stroke();
+    ctx.fillStyle = rgba(raw.wing1, 0.9);
+    for (let k = 0; k < 3; k++) {
+      const bx = -r * (0.42 - k * 0.34);
+      const by = -r * 0.42;
+      ctx.beginPath();
+      ctx.moveTo(bx - r * 0.06, by + r * 0.06);
+      ctx.lineTo(bx + r * 0.02, by - r * (0.24 - k * 0.03));
+      ctx.lineTo(bx + r * 0.1, by + r * 0.04);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const neck = () => {
+      ctx.beginPath();
+      ctx.moveTo(r * 0.42, -r * 0.34);
+      ctx.quadraticCurveTo(r * 0.82, -r * 0.66, r * 1.06, -r * 0.76);
+      ctx.lineTo(r * 1.14, -r * 0.42);
+      ctx.quadraticCurveTo(r * 0.9, -r * 0.26, r * 0.66, r * 0.08);
+      ctx.closePath();
+    };
+    neck();
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = r * 0.26;
+    ctx.stroke();
+    ctx.fillStyle = sk.body2;
+    ctx.fill();
+    dragonWing(ctx, r, raw, sk, flap, 0.02, 1.14, 0.5);
+    ctx.save();
+    ctx.translate(r * 1, -r * 0.66);
+    ctx.rotate(clamp3(Math.sin(f.aim) * 0.12, -0.12, 0.12) + Math.sin(t * 1.7) * 0.02);
+    ctx.scale(1.52, 1.52);
+    const skull = () => {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.4, r * 0.02);
+      ctx.quadraticCurveTo(-r * 0.46, -r * 0.4, r * 0, -r * 0.42);
+      ctx.quadraticCurveTo(r * 0.36, -r * 0.44, r * 0.5, -r * 0.16);
+      ctx.lineTo(r * 0.56, r * 0);
+      ctx.quadraticCurveTo(r * 0.58, r * 0.14, r * 0.42, r * 0.16);
+      ctx.lineTo(r * 0.1, r * 0.2);
+      ctx.quadraticCurveTo(-r * 0.24, r * 0.26, -r * 0.4, r * 0.02);
+      ctx.closePath();
+    };
+    glow2(ctx, r * 0.05, -r * 0.1, r * 0.75, raw.lantern, 0.3);
+    skull();
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = r * 0.22;
+    ctx.stroke();
+    const hg = ctx.createLinearGradient(0, -r * 0.42, 0, r * 0.2);
+    hg.addColorStop(0, rgba(raw.wing1, 0.98));
+    hg.addColorStop(0.42, raw.body1);
+    hg.addColorStop(1, raw.body1);
+    ctx.fillStyle = hg;
+    ctx.fill();
+    ctx.save();
+    skull();
+    ctx.clip();
+    ctx.fillStyle = "rgba(30,18,48,0.55)";
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.46, r * 0.06);
+    ctx.quadraticCurveTo(-r * 0.5, -r * 0.44, r * 0.02, -r * 0.44);
+    ctx.quadraticCurveTo(-r * 0.1, -r * 0.1, -r * 0.02, r * 0.24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = rgba(raw.body2, 0.95);
+    ctx.beginPath();
+    ctx.ellipse(r * 0.2, r * 0.19, r * 0.33, r * 0.2, -0.08, 0, TAU4);
+    ctx.fill();
+    ctx.fillStyle = "rgba(26,16,42,0.5)";
+    ctx.beginPath();
+    ctx.ellipse(r * 0.06, r * 0.32, r * 0.34, r * 0.1, -0.04, 0, TAU4);
+    ctx.fill();
+    ctx.restore();
+    const eye = (x, y, rr) => {
+      ctx.fillStyle = raw.eye;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rr * 1.08, rr * 1, -0.15, 0, TAU4);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,253,245,0.95)";
+      ctx.beginPath();
+      ctx.arc(x - rr * 0.3, y - rr * 0.32, rr * 0.26, 0, TAU4);
+      ctx.fill();
+    };
+    eye(r * 0.26, -r * 0.05, r * 0.135);
+    eye(-r * 0.08, -r * 0.12, r * 0.085);
+    ctx.fillStyle = "rgba(12,8,20,0.72)";
+    ctx.beginPath();
+    ctx.moveTo(r * 0, -r * 0.3);
+    ctx.quadraticCurveTo(r * 0.3, -r * 0.36, r * 0.46, -r * 0.14);
+    ctx.quadraticCurveTo(r * 0.28, -r * 0.2, r * 0.02, -r * 0.16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(12,8,20,0.6)";
+    ctx.lineWidth = r * 0.055;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.18, r * 0.14);
+    ctx.quadraticCurveTo(r * 0.42, r * 0.16, r * 0.6, r * 0.06);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(12,8,20,0.65)";
+    ctx.beginPath();
+    ctx.arc(r * 0.52, -r * 0.02, r * 0.05, 0, TAU4);
+    ctx.fill();
+    const horn = (x0, y0, x1, y1, w0) => {
+      ctx.beginPath();
+      ctx.moveTo(x0 - w0, y0);
+      ctx.quadraticCurveTo(x0 - r * 0.3, y0 - r * 0.34, x1, y1);
+      ctx.quadraticCurveTo(x0 - r * 0.16, y0 - r * 0.14, x0 + w0, y0 + r * 0.05);
+      ctx.closePath();
+      const hgr = ctx.createLinearGradient(x0, y0, x1, y1);
+      hgr.addColorStop(0, rgba(raw.body2, 0.95));
+      hgr.addColorStop(1, rgba("#fffdf5", 0.98));
+      ctx.fillStyle = hgr;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(12,8,20,0.55)";
+      ctx.lineWidth = r * 0.05;
+      ctx.stroke();
+    };
+    horn(-r * 0.18, -r * 0.3, -r * 1.06, -r * 0.8, r * 0.19);
+    horn(r * 0.04, -r * 0.38, -r * 0.62, -r * 1.04, r * 0.15);
+    ctx.restore();
+    const swing = Math.sin(t * 2.4) * 0.3 + clamp3(f.moveX, -1, 1) * 0.35;
+    ctx.save();
+    ctx.translate(r * 1.36, -r * 0.34);
+    ctx.rotate(swing * 0.5);
+    ctx.strokeStyle = rgba(raw.wing1, 0.7);
+    ctx.lineWidth = r * 0.05;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, r * 0.24);
+    ctx.stroke();
+    glow2(ctx, 0, r * 0.4, r * 0.85, raw.lantern, 0.55);
+    ctx.fillStyle = raw.lantern;
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.4, r * 0.16, r * 0.2, 0, 0, TAU4);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,253,245,0.9)";
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.36, r * 0.07, r * 0.09, 0, 0, TAU4);
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  }
+  function dragonWing(ctx, r, raw, sk, flap, ox, scale, alpha) {
+    ctx.save();
+    ctx.translate(r * ox, -r * 0.4);
+    ctx.scale(scale, scale);
+    ctx.rotate(flap * 0.22);
+    const shoulder = { x: 0, y: 0 };
+    const wrist = { x: r * 0.16, y: -r * 0.62 };
+    const tips = [
+      { x: r * 0.62, y: -r * 1.42 },
+      { x: -r * 0.16, y: -r * 1.62 },
+      { x: -r * 0.95, y: -r * 1.22 },
+      { x: -r * 1.18, y: -r * 0.52 }
+    ];
+    const scallop = (a, b) => ({
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2 + r * 0.34
+    });
+    const membrane = () => {
+      ctx.beginPath();
+      ctx.moveTo(shoulder.x, shoulder.y);
+      ctx.lineTo(wrist.x, wrist.y);
+      ctx.lineTo(tips[0].x, tips[0].y);
+      for (let k = 1; k < tips.length; k++) {
+        const n = scallop(tips[k - 1], tips[k]);
+        ctx.quadraticCurveTo(n.x, n.y, tips[k].x, tips[k].y);
+      }
+      ctx.quadraticCurveTo(-r * 0.5, -r * 0.3, shoulder.x, shoulder.y);
+      ctx.closePath();
+    };
+    membrane();
+    ctx.fillStyle = "rgba(11,8,24,0.96)";
+    ctx.fill();
+    membrane();
+    ctx.fillStyle = rgba(raw.wing1, alpha * 0.16);
+    ctx.fill();
+    ctx.strokeStyle = rgba(raw.wing1, 0.22);
+    ctx.lineWidth = r * 0.045;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(shoulder.x, shoulder.y);
+    ctx.lineTo(wrist.x, wrist.y);
+    ctx.stroke();
+    for (const tp of tips) {
+      ctx.beginPath();
+      ctx.moveTo(wrist.x, wrist.y);
+      ctx.lineTo(tp.x, tp.y);
+      ctx.stroke();
+    }
+    ctx.fillStyle = rgba(raw.wing1, 0.95);
+    ctx.beginPath();
+    ctx.moveTo(wrist.x - r * 0.05, wrist.y + r * 0.06);
+    ctx.lineTo(wrist.x + r * 0.14, wrist.y - r * 0.14);
+    ctx.lineTo(wrist.x + r * 0.08, wrist.y + r * 0.14);
+    ctx.closePath();
+    ctx.fill();
+    membrane();
+    ctx.strokeStyle = rgba(raw.wing1, 0.95);
+    ctx.lineWidth = r * 0.12;
+    ctx.stroke();
+    ctx.restore();
   }
 
   // ../qandeel/src/i18n/en.ts
@@ -27990,8 +28350,66 @@
       this.cb.onPhase("playing");
       this.addWhisper(hourWhisper((/* @__PURE__ */ new Date()).getHours()), CX2, 330, 3.6);
     }
+    /** صورة من حالة الليلة الشغالة، أو null لو مفيش ليلة شغالة */
+    snapshot() {
+      if (this.phase !== "playing" && this.phase !== "paused" && this.phase !== "levelup") return null;
+      const p = this.player;
+      return {
+        v: 1,
+        mode: this.mode,
+        wave: Math.max(1, this.wave),
+        score: Math.max(0, Math.floor(this.score)),
+        runCoins: Math.max(0, Math.floor(this.runCoins)),
+        kills: Math.max(0, Math.floor(this.kills)),
+        level: Math.max(1, Math.floor(this.level)),
+        xp: Math.max(0, Math.floor(this.xp)),
+        xpNeed: Math.max(1, Math.floor(this.xpNeed)),
+        hp: Math.max(1, Math.round(p.hp)),
+        maxHp: Math.max(1, Math.round(p.maxHp)),
+        taken: { ...this.taken },
+        evoStage: this.evoStage,
+        oil: Math.round(this.oil),
+        omens: this.omens.slice(),
+        ts: Date.now()
+      };
+    }
+    /** يكمّل ليلة من نقطة حفظ: نفس الوضع والتحميل، ويرجع من أول الموجة اللي اتوقفت */
+    resumeFrom(snap, loadout) {
+      this.start(snap.mode, loadout);
+      for (const [id, n] of Object.entries(snap.taken ?? {})) {
+        const up = UP_BY_ID[id];
+        if (!up) continue;
+        const times = Math.min(Math.max(0, Math.floor(n)), up.max);
+        for (let k = 0; k < times; k++) up.apply(this);
+        if (times > 0) this.taken[id] = times;
+      }
+      const p = this.player;
+      this.wave = Math.max(1, Math.floor(snap.wave));
+      this.score = Math.max(0, Math.floor(snap.score));
+      this.runCoins = Math.max(0, Math.floor(snap.runCoins));
+      this.kills = Math.max(0, Math.floor(snap.kills));
+      this.level = Math.max(1, Math.floor(snap.level));
+      this.xp = Math.max(0, Math.floor(snap.xp));
+      this.xpNeed = Math.max(1, Math.floor(snap.xpNeed));
+      this.evoStage = Math.max(0, Math.floor(snap.evoStage ?? 0));
+      p.maxHp = Math.max(1, Math.floor(snap.maxHp));
+      p.hp = clamp4(Math.round(snap.hp), 1, p.maxHp);
+      this.oil = clamp4(snap.oil ?? this.oilCap, 0, this.oilCap);
+      this.waveActive = false;
+      this.betweenT = 1.2;
+      this.enemies = [];
+      this.spawnQueue = [];
+      this.ebullets = [];
+      this.hazards = [];
+      this.phase = "playing";
+      this.last = performance.now();
+      this.cb.onPhase("playing");
+      this.addText(CX2, 250, trn("\u0643\u0645\u0651\u0644\u062A \u0645\u0646 \u0627\u0644\u0645\u0648\u062C\u0629 {n}", { n: this.wave }), C2.teal, 14, 2);
+      this.cb.onCheckpoint?.(this.snapshot());
+    }
     pause() {
       if (this.phase !== "playing") return;
+      this.cb.onCheckpoint?.(this.snapshot());
       this.pausedFrom = "playing";
       this.phase = "paused";
       this.moveX = 0;
@@ -29216,6 +29634,7 @@
     beginWave() {
       const w = this.wave;
       this.waveActive = true;
+      this.cb.onCheckpoint?.(this.snapshot());
       this.spawnT = 0;
       this.spawnQueue = [];
       const isBoss = w % 5 === 0;
@@ -30615,6 +31034,7 @@
     }
     endRun(reason) {
       if (this.phase !== "playing") return;
+      this.cb.onCheckpoint?.(null);
       this.endReason = reason;
       this.phase = "dead";
       const p = this.player;
@@ -31893,7 +32313,7 @@
       const oilOut = this.oil <= 0;
       const oilLow = !oilOut && this.oil < this.oilCap * 0.3;
       if (sk.extra === "ghost") ctx.globalAlpha *= 0.78;
-      if (this.shape !== "dragon") {
+      if (true) {
         const evo0 = 1 + this.evoStage * 0.07;
         ctx.rotate(clamp4(this.moveX * 0.12, -0.14, 0.14));
         ctx.scale(1.16 * evo0 * DRAGON_ART, 1.16 * evo0 * DRAGON_ART);
@@ -31935,8 +32355,8 @@
       const tipLag = ease(beat - 0.55) * flyAmt;
       const breath = 1 + Math.sin(this.time * 2.1) * 0.035;
       const bob = Math.sin(p.step * 1.2) * 0.6 + Math.sin(this.time * 2.1) * 0.35;
-      const headX = r * 1;
-      const headY = r * -1 + bob;
+      const headX = r * 1.04;
+      const headY = r * -1.06 + bob;
       const maneC = st === "void" || st === "ink" ? "rgba(248,242,232,0.95)" : sk.body1;
       const gemC = st === "void" ? "rgba(200,120,255,1)" : st === "armored" ? "rgba(140,180,255,1)" : sk.eye;
       const wing = (near, extra = 0) => {
@@ -31969,6 +32389,8 @@
         ctx.quadraticCurveTo(n2.x, n2.y, f3.x, f3.y);
         ctx.quadraticCurveTo((f3.x + ox) / 2 + 2, (f3.y + oy) / 2 + 4, ox, oy);
         ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = near ? "rgba(10,8,26,0.4)" : "rgba(10,8,26,0.58)";
         ctx.fill();
         if (st === "radiant") {
           ctx.strokeStyle = rgba2(sk.wing1, near ? 0.9 : 0.5);
@@ -32117,7 +32539,7 @@
       ctx.fill();
       ctx.fillStyle = rgba2(sk.body1, 0.85);
       ctx.beginPath();
-      ctx.ellipse(r * 0.44, r * -0.1 + bob, r * 0.52, r * 0.46, -0.35, 0, TAU5);
+      ctx.ellipse(r * 0.44, r * -0.1 + bob, r * 0.58, r * 0.5, -0.35, 0, TAU5);
       ctx.fill();
       ctx.fillStyle = rgba2(sk.body2, 0.45);
       ctx.beginPath();
@@ -32255,17 +32677,17 @@
       ctx.save();
       ctx.translate(headX, headY);
       ctx.rotate(clamp4(Math.sin(p.aim) * 0.1, -0.1, 0.1) * f);
-      ctx.scale(0.86, 0.86);
+      ctx.scale(1.18, 1.18);
       ctx.translate(-headX, -headY);
       const headShape = () => {
         ctx.beginPath();
-        ctx.moveTo(headX - r * 0.44, headY + r * 0.04);
-        ctx.quadraticCurveTo(headX - r * 0.5, headY - r * 0.42, headX - r * 0.04, headY - r * 0.4);
-        ctx.quadraticCurveTo(headX + r * 0.24, headY - r * 0.36, headX + r * 0.32, headY - r * 0.14);
-        ctx.lineTo(headX + r * 0.6, headY - r * 0.08);
-        ctx.quadraticCurveTo(headX + r * 0.66, headY + r * 0.04, headX + r * 0.58, headY + r * 0.12);
-        ctx.lineTo(headX + r * 0.18, headY + r * 0.2);
-        ctx.quadraticCurveTo(headX - r * 0.18, headY + r * 0.28, headX - r * 0.44, headY + r * 0.04);
+        ctx.moveTo(headX - r * 0.5, headY + r * 0.02);
+        ctx.quadraticCurveTo(headX - r * 0.58, headY - r * 0.52, headX - r * 0.02, headY - r * 0.48);
+        ctx.quadraticCurveTo(headX + r * 0.3, headY - r * 0.42, headX + r * 0.4, headY - r * 0.18);
+        ctx.lineTo(headX + r * 0.52, headY - r * 0.1);
+        ctx.quadraticCurveTo(headX + r * 0.58, headY + r * 0.02, headX + r * 0.46, headY + r * 0.1);
+        ctx.lineTo(headX + r * 0.14, headY + r * 0.18);
+        ctx.quadraticCurveTo(headX - r * 0.2, headY + r * 0.26, headX - r * 0.5, headY + r * 0.02);
         ctx.closePath();
       };
       headShape();
@@ -32275,6 +32697,14 @@
       ctx.fillStyle = sk.body1;
       headShape();
       ctx.fill();
+      ctx.save();
+      headShape();
+      ctx.clip();
+      ctx.fillStyle = rgba2(sk.body2, 0.55);
+      ctx.beginPath();
+      ctx.ellipse(headX + r * 0.1, headY + r * 0.22, r * 0.46, r * 0.26, -0.1, 0, TAU5);
+      ctx.fill();
+      ctx.restore();
       ctx.strokeStyle = "rgba(255,255,255,0.42)";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
@@ -32284,9 +32714,9 @@
       ctx.stroke();
       ctx.fillStyle = rgba2(sk.body2, 0.75);
       ctx.beginPath();
-      ctx.moveTo(headX - r * 0.12, headY + r * 0.14);
-      ctx.quadraticCurveTo(headX + r * 0.3, headY + r * 0.2, headX + r * 0.66, headY + r * 0.12);
-      ctx.quadraticCurveTo(headX + r * 0.3, headY + r * 0.34, headX - r * 0.06, headY + r * 0.3);
+      ctx.moveTo(headX - r * 0.12, headY + r * 0.12);
+      ctx.quadraticCurveTo(headX + r * 0.26, headY + r * 0.2, headX + r * 0.52, headY + r * 0.08);
+      ctx.quadraticCurveTo(headX + r * 0.28, headY + r * 0.42, headX - r * 0.04, headY + r * 0.36);
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = "rgba(28,14,26,0.6)";
@@ -32350,13 +32780,23 @@
       if (st === "storm") this.glow(ctx, headX + r * 0.14, headY - r * 0.06, 10, "rgba(245,250,255,1)", 0.55);
       const ex0 = headX + r * 0.16 + look;
       const ey0 = headY - r * 0.06 + lookY;
+      ctx.strokeStyle = "rgba(10,6,20,0.75)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(ex0 - 2.6, ey0 - 2.2);
+      ctx.quadraticCurveTo(ex0 + 0.6, ey0 - 3.4, ex0 + 3, ey0 - 1.6);
+      ctx.stroke();
       ctx.fillStyle = sk.eye;
       ctx.beginPath();
-      ctx.ellipse(ex0, ey0, 1.9, 1.45, -0.22, 0, TAU5);
+      ctx.ellipse(ex0, ey0, 2.9, 2.1, -0.22, 0, TAU5);
       ctx.fill();
-      ctx.fillStyle = st === "ink" || st === "void" ? "rgba(255,255,255,0.9)" : "rgba(18,10,24,0.9)";
+      ctx.fillStyle = st === "ink" || st === "void" ? "rgba(255,255,255,0.9)" : "rgba(18,10,24,0.92)";
       ctx.beginPath();
-      ctx.ellipse(ex0 + 0.45, ey0, 0.5, 1.15, 0, 0, TAU5);
+      ctx.ellipse(ex0 + 0.6, ey0, 0.8, 1.7, 0, 0, TAU5);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.beginPath();
+      ctx.arc(ex0 - 1.1, ey0 - 0.9, 0.7, 0, TAU5);
       ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,0.92)";
       ctx.beginPath();
@@ -33783,6 +34223,24 @@
 
   // ../qandeel/src/game/NourGame.tsx
   var import_jsx_runtime3 = __toESM(require_jsx_runtime());
+  var EMPTY_RUN = {
+    v: 1,
+    mode: "normal",
+    wave: 0,
+    score: 0,
+    runCoins: 0,
+    kills: 0,
+    level: 1,
+    xp: 0,
+    xpNeed: 8,
+    hp: 1,
+    maxHp: 1,
+    taken: {},
+    evoStage: 0,
+    oil: 0,
+    omens: [],
+    ts: 0
+  };
   function CodexSprite({ id, unlocked }) {
     const ref = (0, import_react2.useRef)(null);
     (0, import_react2.useEffect)(() => {
@@ -33883,6 +34341,7 @@
     const [ownedSkins, setOwnedSkins] = useStickyState("qandeel.skins.v1", [], unionList);
     const [skin, setSkin] = useStickyState("qandeel.skin.v1", "nour");
     const [shape, setShape] = useStickyState("qandeel.shape.v1", DEFAULT_SHAPE);
+    const [runSave, setRunSave] = useStickyState("qandeel.run.v1", EMPTY_RUN);
     const [ownedAbilities, setOwnedAbilities] = useStickyState("qandeel.abilities.v1", [], unionList);
     const [upgrades, setUpgrades] = useStickyState("qandeel.upgrades.v1", {}, unionRank);
     const [flame, setFlame] = useStickyState("qandeel.flame.v1", "nour");
@@ -34042,6 +34501,7 @@
           setFound(rawFoundRef.current);
           gameRef.current?.setCodex(foundRef.current);
         },
+        onCheckpoint: (snap) => setRunSave(snap ?? EMPTY_RUN),
         onPhase: (next, payload) => {
           if (payload?.choices) setChoices(payload.choices);
           if (payload?.end) {
@@ -34095,6 +34555,17 @@
       setEnd(null);
       gameRef.current?.setCodex(foundRef.current);
       gameRef.current?.start(m, loadoutRef.current());
+    };
+    const hasSavedRun = runSave.wave > 1 && Date.now() - runSave.ts < 12 * 3600 * 1e3;
+    const resumeRun = () => {
+      if (!runSave || runSave.wave < 1) return;
+      setMode(runSave.mode);
+      setPendingMode(runSave.mode);
+      setShowCodex(false);
+      setShowShop(false);
+      setEnd(null);
+      gameRef.current?.setCodex(foundRef.current);
+      gameRef.current?.resumeFrom(runSave, { ...loadoutRef.current(), omens: runSave.omens });
     };
     const madOpen = known.includes("mad");
     const giftReady = (() => {
@@ -34188,6 +34659,23 @@
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { className: "qandeel-title", children: tr("\u0642\u0646\u062F\u064A\u0644") }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-lead", children: tr("\u0642\u0646\u062F\u064A\u0644 \u0635\u063A\u064A\u0631 \u0645\u0646 \u0646\u0648\u0631 \u0628\u064A\u062D\u0644\u0645 \u0641\u064A \u0645\u0639\u0628\u062F \u0642\u062F\u064A\u0645. \u0627\u0633\u062D\u0628 \u0635\u0628\u0627\u0639\u0643 \u064A\u0637\u064A\u0631\u060C \u0648\u0627\u0644\u0641\u0627\u0646\u0648\u0633 \u0628\u064A\u0636\u0631\u0628 \u0644\u0648\u062D\u062F\u0647.") }),
           !storageWorks && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-giftline", children: tr("\u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u0634 \u0628\u064A\u062A\u062D\u0641\u0638 \u0644\u0648\u062D\u062F\u0647 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647. \u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644\u0643 \u0645\u0646 \u0641\u0648\u0642\u060C \u0623\u0648 \u0627\u0646\u0633\u062E \u0643\u0648\u062F\u0643 \u0628\u0639\u062F \u0643\u0644 \u0644\u064A\u0644\u0629.") }),
+          hasSavedRun && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", className: "qandeel-resume", onClick: resumeRun, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "qandeel-mode-top", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("strong", { children: tr("\u0643\u0645\u0651\u0644 \u0627\u0644\u0644\u064A\u0644\u0629 \u0627\u0644\u0644\u064A \u0641\u0627\u062A\u062A") }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("em", { children: [
+                tr("\u0627\u0644\u0645\u0648\u062C\u0629 "),
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("bdi", { children: runSave.wave })
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "qandeel-mode-line", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("bdi", { children: runSave.score }),
+              " ",
+              tr("\u0646\u0642\u0637\u0629 \xB7 "),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("bdi", { children: runSave.runCoins }),
+              " ",
+              tr("\u0639\u0645\u0644\u0629 \u0641\u064A \u0627\u0644\u0644\u064A\u0644\u0629")
+            ] })
+          ] }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "qandeel-modes", children: [
             MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", className: "qandeel-mode", onClick: () => start(m.id), children: [
               /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "qandeel-mode-top", children: [
@@ -34227,7 +34715,7 @@
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: "qandeel-chip", onClick: openSave, children: tr("\u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629") })
           ] }),
           (best ?? 0) === 0 && coinsNow === 0 && known.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-giftline", children: tr("\u0645\u0641\u064A\u0634 \u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647. \u0644\u0648 \u0645\u0639\u0627\u0643 \u0643\u0648\u062F \u0645\u0646 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0627\u0644\u0635\u0642\u0647 \u0648\u0627\u0633\u062A\u0631\u062C\u0639.") }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "qandeel-giftline", children: hasSavedRun ? tr("\u0641\u064A\u0647 \u0644\u064A\u0644\u0629 \u0645\u0643\u0645\u0651\u0644\u0629 \u0641\u0648\u0642 \u0645\u0633\u062A\u0646\u064A\u0627\u0643. \u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0643\u0627\u0631\u062A \u0627\u0644\u0644\u064A \u0641\u0648\u0642\u060C \u0648\u0644\u0648 \u0645\u0639\u0627\u0643 \u0643\u0648\u062F \u0645\u0646 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0627\u0644\u0635\u0642\u0647 \u0648\u0627\u0633\u062A\u0631\u062C\u0639.") : tr("\u0645\u0641\u064A\u0634 \u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647. \u0644\u0648 \u0645\u0639\u0627\u0643 \u0643\u0648\u062F \u0645\u0646 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0627\u0644\u0635\u0642\u0647 \u0648\u0627\u0633\u062A\u0631\u062C\u0639.") }),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("textarea", { className: "qandeel-save-box", value: restoreCode, onChange: (ev) => setRestoreCode(ev.target.value), placeholder: "QND1....", rows: 2, dir: "ltr" }),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: "qandeel-chip", onClick: () => applyCode(restoreCode), children: tr("\u0627\u0633\u062A\u0631\u062C\u0639 \u0645\u0646 \u0627\u0644\u0643\u0648\u062F") })
           ] }),

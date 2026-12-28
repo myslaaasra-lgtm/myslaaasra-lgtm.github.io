@@ -10,6 +10,7 @@ body {
 }
 .qandeel {
   margin: 2px 0 0;
+  --ds-ink-2: rgba(255, 244, 226, 0.8);
 }
 .qandeel-bar {
   display: flex;
@@ -246,11 +247,13 @@ body {
 }
 .qandeel-hint {
   max-width: 430px;
-  margin: 10px auto 0;
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--ds-ink-2);
+  margin: 12px auto 0;
+  padding: 0 16px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: rgba(255, 244, 226, 0.72);
   text-align: center;
+  text-wrap: pretty;
 }
 @media (min-width: 768px) {
   .qandeel-stage {
@@ -612,7 +615,9 @@ body {
   border: 1px solid rgba(255, 214, 138, 0.45);
 }
 .qandeel-save-box {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   margin: 8px 0;
   padding: 10px;
   font-family: ui-monospace, monospace;
@@ -667,4 +672,38 @@ body {
   background: rgba(255, 214, 138, 0.16);
   border-color: rgba(255, 214, 138, 0.55);
   color: #ffe9bd;
+}
+.qandeel-resume {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  max-width: 330px;
+  margin: 0 auto 10px;
+  padding: 11px 14px;
+  text-align: start;
+  font: inherit;
+  color: #ffe9b0;
+  background: rgba(255, 214, 138, 0.1);
+  border: 1px solid rgba(255, 214, 138, 0.55);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.qandeel-resume .qandeel-mode-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qandeel-resume .qandeel-mode-top strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.qandeel-resume .qandeel-mode-top em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: rgba(255, 233, 176, 0.75);
+}
+.qandeel-resume .qandeel-mode-line {
+  font-size: 11.5px;
+  color: rgba(255, 244, 226, 0.7);
 }
