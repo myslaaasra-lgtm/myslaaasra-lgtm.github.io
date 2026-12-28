@@ -432,6 +432,7 @@ body {
 }
 .qandeel-overlay-shop {
   justify-content: flex-start;
+  background: #0b0c1e;
 }
 .qandeel-tabs {
   display: flex;
