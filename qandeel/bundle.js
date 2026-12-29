@@ -27835,6 +27835,8 @@
     rushLimit = 120;
     gauntletNo = 0;
     skin = "nour";
+    // شكل الضربة: 'A' = قطرة النور (اللي بيشحنه)، 'cur' = الهلال القديم، 'B' = قنديل صغير (مرفوض عند 1x)
+    strikeVariant = "A";
     shape = DEFAULT_SHAPE;
     abilityIds = [];
     endReason = "death";
@@ -30598,9 +30600,15 @@
         e.slowT = 1.8;
       }
       e.hp -= dealt;
-      e.flash = 0.13;
-      for (let i = 0; i < 2; i++) {
-        this.particles.push({ x: e.x, y: e.y, vx: rand2(-70, 70), vy: rand2(-70, 70), life: 0.22, max: 0.22, r: rand2(1.5, 3), color: C2.goldSoft });
+      e.flash = this.strikeVariant === "cur" ? 0.13 : 0.1;
+      if (this.strikeVariant === "cur") {
+        for (let i = 0; i < 2; i++) {
+          this.particles.push({ x: e.x, y: e.y, vx: rand2(-70, 70), vy: rand2(-70, 70), life: 0.22, max: 0.22, r: rand2(1.5, 3), color: C2.goldSoft });
+        }
+      } else {
+        this.particles.push({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.32, max: 0.32, r: e.r * 1.3, color: "halo" });
+        this.particles.push({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.26, max: 0.26, r: e.r * 0.8, color: "softring" });
+        for (let i = 0; i < 3; i++) this.particles.push({ x: e.x, y: e.y, vx: rand2(-55, 55), vy: rand2(-55, 55), life: 0.34, max: 0.34, r: rand2(1.6, 2.8), color: C2.goldSoft });
       }
       if (Math.random() < 0.35) this.sfx.hit();
       if (e.hp <= 0) this.killEnemy(e);
@@ -31584,7 +31592,7 @@
         }
         if (e.flash > 0) {
           ctx.globalAlpha = Math.min(1, e.flash * 6);
-          ctx.fillStyle = "#fff";
+          ctx.fillStyle = this.strikeVariant === "cur" ? "#fff" : "#fff4dd";
           ctx.beginPath();
           ctx.arc(0, 0, e.r + 1, 0, TAU5);
           ctx.fill();
@@ -31833,7 +31841,7 @@
       }
       if (e.flash > 0) {
         ctx.globalAlpha = Math.min(1, e.flash * 6);
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = this.strikeVariant === "cur" ? "#fff" : "#fff4dd";
         ctx.beginPath();
         ctx.arc(0, 0, e.r + 1, 0, TAU5);
         ctx.fill();
@@ -31982,11 +31990,109 @@
         ctx.stroke();
       }
     }
+    // الضربة الجديدة: نور فانوس ناعم من عيلة السمكة، مش نجم معدني.
+    // A = قطرة نور (نواة دافية + هالة واسعة + ذيل بيرفرف)، B = خيط نور (بذرة صغيرة + لمستين زي لوامس السمكة)
+    drawLanternStrike(ctx, b, tint) {
+      const r = b.r;
+      const ang = Math.atan2(b.vy, b.vx);
+      const soft = b.homing ? "rgba(180,240,225,1)" : tint;
+      const pulse = 1 + Math.sin(this.time * 8 + b.life * 6) * 0.07;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(ang);
+      ctx.globalCompositeOperation = "lighter";
+      if (this.strikeVariant === "B") {
+        this.glow(ctx, 0, 0, r * 4.8, soft, 0.36);
+        ctx.rotate(Math.PI / 2);
+        const bw = r * 1.9;
+        const bh = r * 1.35;
+        const gb = ctx.createLinearGradient(0, -bh, 0, bh * 0.5);
+        gb.addColorStop(0, "rgba(255,253,244,1)");
+        gb.addColorStop(0.5, "rgba(255,238,192,0.92)");
+        gb.addColorStop(1, "rgba(255,214,150,0.42)");
+        ctx.fillStyle = gb;
+        ctx.beginPath();
+        ctx.moveTo(-bw, bh * 0.3);
+        ctx.bezierCurveTo(-bw, -bh * 0.95, bw, -bh * 0.95, bw, bh * 0.3);
+        ctx.quadraticCurveTo(0, bh * 0.72, -bw, bh * 0.3);
+        ctx.closePath();
+        ctx.fill();
+        for (let i = 0; i < 2; i++) {
+          const ph = this.time * 9 + i * 2.4;
+          const len = r * (4.4 - i * 1.2);
+          const sx0 = (i === 0 ? -0.45 : 0.45) * bw;
+          const lt = ctx.createLinearGradient(0, bh * 0.4, 0, bh * 0.4 + len);
+          lt.addColorStop(0, "rgba(255,242,204,0.55)");
+          lt.addColorStop(1, "rgba(255,214,150,0)");
+          ctx.strokeStyle = lt;
+          ctx.lineWidth = r * 0.34;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(sx0, bh * 0.4);
+          ctx.bezierCurveTo(sx0 + Math.sin(ph) * r * 0.8, bh * 0.4 + len * 0.4, sx0 + Math.sin(ph + 1) * r * 0.9, bh * 0.4 + len * 0.75, sx0 + Math.sin(ph + 2) * r * 0.6, bh * 0.4 + len);
+          ctx.stroke();
+        }
+        this.glow(ctx, 0, -bh * 0.3, r * 1.6, "rgba(255,246,214,1)", 0.45);
+      } else {
+        this.glow(ctx, 0, 0, r * 6.2, soft, 0.62);
+        const rim2 = ctx.createRadialGradient(0, 0, r * 1.5, 0, 0, r * 3.9);
+        rim2.addColorStop(0, "rgba(255,214,150,0)");
+        rim2.addColorStop(0.42, "rgba(255,226,170,0.42)");
+        rim2.addColorStop(0.72, "rgba(255,238,196,0.2)");
+        rim2.addColorStop(1, "rgba(255,206,140,0)");
+        ctx.fillStyle = rim2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 3.9, 0, TAU5);
+        ctx.fill();
+        const tail = r * 7;
+        const lg = ctx.createLinearGradient(-tail, 0, 0, 0);
+        lg.addColorStop(0, "rgba(255,214,150,0)");
+        lg.addColorStop(0.55, "rgba(255,226,168,0.18)");
+        lg.addColorStop(1, "rgba(255,242,204,0.5)");
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = r * 1.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-tail, 0);
+        ctx.quadraticCurveTo(-tail * 0.45, Math.sin(this.time * 7) * r * 0.7, -r * 0.5, 0);
+        ctx.stroke();
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = r * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(-tail * 0.55, 0);
+        ctx.quadraticCurveTo(-tail * 0.25, Math.sin(this.time * 7 + 1.6) * r * 0.5, -r * 0.3, 0);
+        ctx.stroke();
+        const ga = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.8 * pulse);
+        ga.addColorStop(0, "rgba(255,255,255,1)");
+        ga.addColorStop(0.3, "rgba(255,253,244,1)");
+        ga.addColorStop(0.55, "rgba(255,242,206,0.95)");
+        ga.addColorStop(0.8, "rgba(255,218,156,0.42)");
+        ga.addColorStop(1, "rgba(255,206,140,0)");
+        ctx.fillStyle = ga;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 2.8 * pulse, 0, TAU5);
+        ctx.fill();
+        const core = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.6 * pulse);
+        core.addColorStop(0, "rgba(255,255,255,1)");
+        core.addColorStop(0.62, "rgba(255,254,248,1)");
+        core.addColorStop(0.86, "rgba(255,248,226,0.85)");
+        core.addColorStop(1, "rgba(255,240,206,0)");
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.6 * pulse, 0, TAU5);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     // every dragon's light flies in its own shape
     drawSkinBullet(ctx, b) {
       const a = Math.atan2(b.vy, b.vx);
       const form = this.player.form;
       const tint = b.spirit ? "rgba(217,255,245,1)" : form > 0 ? FORMS[form].color : "rgba(255,217,138,1)";
+      if (this.strikeVariant !== "cur" && (this.skin === "nour" || this.skin === "moon")) {
+        this.drawLanternStrike(ctx, b, tint);
+        return;
+      }
       this.glow(ctx, b.x, b.y, b.r * 4.4, b.homing ? "rgba(111,216,196,1)" : tint, 0.75);
       ctx.strokeStyle = b.spirit ? "rgba(217,255,245,0.4)" : tint;
       ctx.globalAlpha = 0.4;
@@ -33019,6 +33125,19 @@
     drawParticles(ctx) {
       for (const q of this.particles) {
         const k = clamp4(q.life / q.max, 0, 1);
+        if (q.color === "softring") {
+          ctx.globalAlpha = 0.55 * k;
+          ctx.strokeStyle = "#ffefc8";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, q.r + (1 - k) * 22, 0, TAU5);
+          ctx.stroke();
+          continue;
+        }
+        if (q.color === "halo") {
+          this.glow(ctx, q.x, q.y, q.r + (1 - k) * 34, "rgba(255,236,190,1)", 0.62 * k);
+          continue;
+        }
         if (q.color === "ring") {
           ctx.globalAlpha = k;
           ctx.strokeStyle = "#fff3d0";
