@@ -27881,6 +27881,7 @@
     warmup = 2500;
     failedUps = 0;
     stableFor = 0;
+    slowFor = 0;
     constructor(canvas, cb, opts = {}) {
       this.canvas = canvas;
       const ctx = canvas.getContext("2d");
@@ -28744,16 +28745,18 @@
         return;
       }
       this.frameAvg = this.frameAvg * 0.9 + ms * 0.1;
+      this.slowFor = ms > 20 ? this.slowFor + ms : Math.max(0, this.slowFor - ms * 0.5);
       this.scaleCool -= ms;
       this.stableFor += ms;
       if (this.scaleCool > 0) return;
       const steps = [1, 0.85, 0.75, 0.62];
       const i = Math.max(0, steps.indexOf(this.renderScale));
-      if (this.frameAvg > 20 && i < steps.length - 1) {
+      if (this.slowFor > 1200 && i < steps.length - 1) {
         this.renderScale = steps[i + 1];
         this.failedUps += 1;
         this.scaleCool = 1500;
         this.stableFor = 0;
+        this.slowFor = 0;
         this.resize();
         this.frameAvg = 17;
       } else if (this.frameAvg <= 18.5 && i > 0) {
