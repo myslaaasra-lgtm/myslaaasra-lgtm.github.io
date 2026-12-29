@@ -27868,6 +27868,19 @@
     moveX = 0;
     moveY = 0;
     handlers = [];
+    // كاش الخلفية: التدرّج الغامق والليل بيتحسبوا مرة واحدة ويتنقلوا كصورة كل إطار
+    bgCache = null;
+    bgCacheKey = "";
+    // كاش دايرة النور: تدرّج ثابت بيتكبر بالمقاس المطلوب بدل ما يتحسب كل إطار
+    poolTex = null;
+    darkTex = null;
+    // دقة الرسم بتتظبط لوحدها: الجهاز القوي بيرسم بالدقة الكاملة، والضعيف بينزّل شوية بدل ما يتهته
+    renderScale = 1;
+    frameAvg = 16.7;
+    scaleCool = 0;
+    warmup = 2500;
+    failedUps = 0;
+    stableFor = 0;
     constructor(canvas, cb, opts = {}) {
       this.canvas = canvas;
       const ctx = canvas.getContext("2d");
@@ -28087,13 +28100,15 @@
       };
     }
     resize() {
-      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      const dpr = Math.min(3, window.devicePixelRatio || 1) * this.renderScale;
       const rect = this.canvas.getBoundingClientRect();
       const w = Math.max(1, Math.round(rect.width * dpr));
       const h = Math.max(1, Math.round(rect.height * dpr));
       if (this.canvas.width !== w || this.canvas.height !== h) {
         this.canvas.width = w;
         this.canvas.height = h;
+        this.bgCache = null;
+        this.bgCacheKey = "";
       }
     }
     setMuted(m) {
@@ -28711,11 +28726,46 @@
     loop = (ts) => {
       if (this.destroyed) return;
       const dt = clamp4((ts - this.last) / 1e3, 0, 0.05);
+      const rawMs = ts - this.last;
       this.last = ts;
       this.step(dt);
       this.draw();
+      this.adaptScale(rawMs);
       this.raf = requestAnimationFrame(this.loop);
     };
+    /**
+     * دقة تكيفية: لو الإطار بيتأخر بنزّل دقة الرسم درجة، ولو بقى سريع ومستقر برجّعها.
+     * على جهاز قوي مفيش أي تغيير (بيفضل على الدقة الكاملة).
+     */
+    adaptScale(ms) {
+      if (!isFinite(ms) || ms <= 0 || ms > 100) return;
+      if (this.warmup > 0) {
+        this.warmup -= ms;
+        return;
+      }
+      this.frameAvg = this.frameAvg * 0.9 + ms * 0.1;
+      this.scaleCool -= ms;
+      this.stableFor += ms;
+      if (this.scaleCool > 0) return;
+      const steps = [1, 0.85, 0.75, 0.62];
+      const i = Math.max(0, steps.indexOf(this.renderScale));
+      if (this.frameAvg > 20 && i < steps.length - 1) {
+        this.renderScale = steps[i + 1];
+        this.failedUps += 1;
+        this.scaleCool = 1500;
+        this.stableFor = 0;
+        this.resize();
+        this.frameAvg = 17;
+      } else if (this.frameAvg <= 18.5 && i > 0) {
+        this.renderScale = steps[i - 1];
+        this.scaleCool = 2e3 + 3e3 * this.failedUps;
+        this.stableFor = 0;
+        this.resize();
+        this.frameAvg = 17;
+      } else if (this.stableFor > 15e3) {
+        this.failedUps = 0;
+      }
+    }
     /** Advance the simulation by dt seconds (the animation loop calls this; tests can too). */
     step(dt) {
       if (this.phase === "playing") this.update(dt);
@@ -31023,7 +31073,6 @@
       const sx = this.canvas.width / VIEW_W2;
       const sy = this.canvas.height / VIEW_H2;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
       ctx.save();
       const sh = this.shake;
       ctx.setTransform(sx, 0, 0, sy, (sh ? rand2(-sh, sh) : 0) * sx, (sh ? rand2(-sh, sh) : 0) * sy);
@@ -31088,20 +31137,34 @@
     }
     drawBackdrop(ctx) {
       const p = this.player;
-      const g = ctx.createLinearGradient(0, 0, VIEW_W2 * 0.4, VIEW_H2);
       const dream = this.dreamT > 0;
-      g.addColorStop(0, dream ? "#2a1f3d" : "#0a1024");
-      g.addColorStop(0.55, dream ? "#3a2a45" : "#0d1730");
-      g.addColorStop(1, dream ? "#4a3140" : "#161033");
-      ctx.fillStyle = g;
-      ctx.fillRect(-60, -60, VIEW_W2 + 120, VIEW_H2 + 120);
-      if (!dream && this.mode === "normal") {
-        const np = this.nightPhase();
-        if (np > 0) {
-          ctx.fillStyle = np === 1 ? "rgba(6,6,26,0.22)" : "rgba(2,2,14,0.42)";
-          ctx.fillRect(-60, -60, VIEW_W2 + 120, VIEW_H2 + 120);
+      const np = !dream && this.mode === "normal" ? this.nightPhase() : 0;
+      const key = `${dream ? "d" : "n"}${np}:${this.canvas.width}x${this.canvas.height}`;
+      if (!this.bgCache || this.bgCacheKey !== key) {
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, this.canvas.width);
+        c.height = Math.max(1, this.canvas.height);
+        const cc = c.getContext("2d");
+        if (cc) {
+          cc.setTransform(c.width / VIEW_W2, 0, 0, c.height / VIEW_H2, 0, 0);
+          const g = cc.createLinearGradient(0, 0, VIEW_W2 * 0.4, VIEW_H2);
+          g.addColorStop(0, dream ? "#2a1f3d" : "#0a1024");
+          g.addColorStop(0.55, dream ? "#3a2a45" : "#0d1730");
+          g.addColorStop(1, dream ? "#4a3140" : "#161033");
+          cc.fillStyle = g;
+          cc.fillRect(-60, -60, VIEW_W2 + 120, VIEW_H2 + 120);
+          if (np > 0) {
+            cc.fillStyle = np === 1 ? "rgba(6,6,26,0.22)" : "rgba(2,2,14,0.42)";
+            cc.fillRect(-60, -60, VIEW_W2 + 120, VIEW_H2 + 120);
+          }
         }
+        this.bgCache = c;
+        this.bgCacheKey = key;
       }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(this.bgCache, 0, 0);
+      ctx.restore();
       for (const s of this.stars) {
         ctx.globalAlpha = s.a * (0.5 + 0.5 * Math.sin(this.time * 2 + s.x));
         ctx.fillStyle = "#ffeec9";
@@ -31215,14 +31278,35 @@
     drawLightPool(ctx) {
       const p = this.player;
       const R = (126 + Math.sin(this.time * 2.6) * 5) * this.lightMul * (this.oil <= 0 ? 0.6 : this.oil < this.oilCap * 0.3 ? 0.8 : 1) * (this.hasEye ? 1.3 : 1);
-      const g = ctx.createRadialGradient(p.x, p.y - 6, R * 0.2, p.x, p.y - 6, R * 1.45);
-      g.addColorStop(0, "rgba(3,3,12,0)");
-      g.addColorStop(0.34, "rgba(3,3,12,0.12)");
-      g.addColorStop(0.62, "rgba(2,2,10,0.5)");
-      g.addColorStop(0.85, "rgba(2,2,8,0.78)");
-      g.addColorStop(1, "rgba(1,1,6,0.9)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, VIEW_W2, VIEW_H2);
+      if (!this.poolTex) {
+        const N = 1024;
+        const c = document.createElement("canvas");
+        c.width = N;
+        c.height = N;
+        const cc = c.getContext("2d");
+        if (cc) {
+          const rg = cc.createRadialGradient(N / 2, N / 2, N * 0.069, N / 2, N / 2, N / 2);
+          rg.addColorStop(0, "rgba(3,3,12,0)");
+          rg.addColorStop(0.34, "rgba(3,3,12,0.12)");
+          rg.addColorStop(0.62, "rgba(2,2,10,0.5)");
+          rg.addColorStop(0.85, "rgba(2,2,8,0.78)");
+          rg.addColorStop(1, "rgba(1,1,6,0.9)");
+          cc.fillStyle = rg;
+          cc.fillRect(0, 0, N, N);
+        }
+        this.poolTex = c;
+      }
+      const half = R * 1.45;
+      const x0 = p.x - half;
+      const y0 = p.y - 6 - half;
+      ctx.fillStyle = "rgba(1,1,6,0.9)";
+      if (y0 > 0) ctx.fillRect(0, 0, VIEW_W2, y0);
+      const y1 = y0 + half * 2;
+      if (y1 < VIEW_H2) ctx.fillRect(0, y1, VIEW_W2, VIEW_H2 - y1);
+      if (x0 > 0) ctx.fillRect(0, Math.max(0, y0), x0, Math.min(VIEW_H2, y1) - Math.max(0, y0));
+      const x1 = x0 + half * 2;
+      if (x1 < VIEW_W2) ctx.fillRect(x1, Math.max(0, y0), VIEW_W2 - x1, Math.min(VIEW_H2, y1) - Math.max(0, y0));
+      if (this.poolTex) ctx.drawImage(this.poolTex, x0, y0, half * 2, half * 2);
     }
     drawArena(ctx) {
       ctx.strokeStyle = "rgba(255,214,138,0.14)";
@@ -32955,11 +33039,37 @@
       const p = this.player;
       const ps = this.toScreen(p.x, p.y);
       const R = (112 + Math.sin(this.time * 3) * 4) * this.lightMul * (this.oil <= 0 ? 0.62 : this.oil < this.oilCap * 0.3 ? 0.82 : 1) * (this.hasEye ? 1.35 : 1);
-      const g = ctx.createRadialGradient(ps.x, ps.y, R * 0.3, ps.x, ps.y, R * 1.25);
-      g.addColorStop(0, "rgba(2,3,10,0)");
-      g.addColorStop(1, `rgba(2,3,10,${0.97 * a})`);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, VIEW_W2, VIEW_H2);
+      if (!this.darkTex) {
+        const N = 1024;
+        const c = document.createElement("canvas");
+        c.width = N;
+        c.height = N;
+        const cc = c.getContext("2d");
+        if (cc) {
+          const rg = cc.createRadialGradient(N / 2, N / 2, N * 0.12, N / 2, N / 2, N / 2);
+          rg.addColorStop(0, "rgba(2,3,10,0)");
+          rg.addColorStop(1, "rgba(2,3,10,0.97)");
+          cc.fillStyle = rg;
+          cc.fillRect(0, 0, N, N);
+        }
+        this.darkTex = c;
+      }
+      const halfD = R * 1.25;
+      const dx0 = ps.x - halfD;
+      const dy0 = ps.y - halfD;
+      const dy1 = dy0 + halfD * 2;
+      const dx1 = dx0 + halfD * 2;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "rgba(2,3,10,0.97)";
+      if (dy0 > 0) ctx.fillRect(0, 0, VIEW_W2, dy0);
+      if (dy1 < VIEW_H2) ctx.fillRect(0, dy1, VIEW_W2, VIEW_H2 - dy1);
+      const ty0 = Math.max(0, dy0);
+      const ty1 = Math.min(VIEW_H2, dy1);
+      if (dx0 > 0) ctx.fillRect(0, ty0, dx0, ty1 - ty0);
+      if (dx1 < VIEW_W2) ctx.fillRect(dx1, ty0, VIEW_W2 - dx1, ty1 - ty0);
+      if (this.darkTex) ctx.drawImage(this.darkTex, dx0, dy0, halfD * 2, halfD * 2);
+      ctx.restore();
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (const e of this.enemies) {
